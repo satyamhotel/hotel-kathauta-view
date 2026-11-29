@@ -30,7 +30,7 @@ create table if not exists public.settings (
   coupon_code          text default 'HKV10',              -- website discount coupon (guest types it on booking page)
   coupon_percent       numeric(5,2) default 10 check (coupon_percent >= 0 and coupon_percent <= 100),
   coupon_enabled       boolean default true,
-  terms                text default E'Check-in time is 12:00 PM and check-out time is 11:00 AM.\nA valid government photo ID is required for every guest at check-in.\nLate check-out is subject to availability and may be chargeable.\nAny damage to hotel property will be charged to the guest.\nCancellation and refund are subject to hotel policy.',
+  terms                text default E'Check-in time is 12:00 PM and check-out time is 11:00 AM.\nA valid government photo ID is required for every guest at check-in.\nLate check-out is subject to availability and may be chargeable.\nAny damage to hotel property will be charged to the guest.\nCancellation is allowed only within 24 hours of booking. To cancel, contact the hotel on WhatsApp or call. After 24 hours the booking cannot be cancelled.',
   map_embed_url        text default '',
   updated_at           timestamptz default now()
 );

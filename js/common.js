@@ -145,7 +145,16 @@
     phone: '099199 03898', email: 'hotelkathautav@gmail.com', whatsapp_number: '919919903898',
     gstin: '', gst_enabled: false, gst_percent: 5, upi_id: '', invoice_prefix: 'HKV/2026-27/',
     check_in_time: '12:00 PM', check_out_time: '11:00 AM', extra_mattress_price: 500, coupon_code: 'HKV10', coupon_percent: 10, coupon_enabled: true, map_embed_url: '',
-    terms: 'Check-in time is 12:00 PM and check-out time is 11:00 AM.\nA valid government photo ID is required for every guest at check-in.\nLate check-out is subject to availability and may be chargeable.\nAny damage to hotel property will be charged to the guest.\nCancellation and refund are subject to hotel policy.',
+    terms: 'Check-in time is 12:00 PM and check-out time is 11:00 AM.\nA valid government photo ID is required for every guest at check-in.\nLate check-out is subject to availability and may be chargeable.\nAny damage to hotel property will be charged to the guest.\nCancellation is allowed only within 24 hours of booking. To cancel, contact the hotel on WhatsApp or call. After 24 hours the booking cannot be cancelled.',
+  };
+
+  // Cancellation is allowed only within 24 hours of booking (by contacting the hotel on WhatsApp / call)
+  H.CANCEL_HOURS = 24;
+  H.cancelWindow = (createdAt) => {
+    const t = new Date(createdAt).getTime();
+    if (!t) return { open: false, hoursLeft: 0 };
+    const left = t + H.CANCEL_HOURS * 3600e3 - Date.now();
+    return { open: left > 0, hoursLeft: Math.max(left / 3600e3, 0) };
   };
 
   H.qs = (k) => new URLSearchParams(location.search).get(k);

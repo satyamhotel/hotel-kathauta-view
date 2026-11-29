@@ -159,6 +159,7 @@
           <a class="btn btn-light btn-xs" href="editor.html?id=${b.id}">Edit</a>
           ${due(b) > 0 && b.status !== 'cancelled' ? '<button class="btn btn-light btn-xs" data-act="paid">Mark paid</button>' : ''}
           ${b.guest_phone ? `<a class="btn btn-wa btn-xs" target="_blank" rel="noopener" href="${Admin.waToGuest(b, settings)}">WhatsApp</a>` : ''}
+          ${b.guest_email ? '<button class="btn btn-light btn-xs" data-act="email" title="Resend booking email to the guest">✉ Resend mail</button>' : ''}
           ${b.status !== 'cancelled' && b.status !== 'checked_out' ? '<button class="btn btn-danger btn-xs" data-act="cancel">Cancel</button>' : ''}
           <button class="btn btn-danger btn-xs" data-act="delete" title="Delete permanently">Delete</button>
         </div></td>
@@ -175,6 +176,7 @@
       if (mode === null) return;
       return save(b, { advance_paid: b.total, payment_status: 'paid', payment_mode: mode, status: b.status === 'pending' ? 'confirmed' : b.status });
     }
+    if (a === 'email') return resendMail(b, btn);
     if (a === 'confirm') return changeStatus(b, 'confirmed');
     if (a === 'checkin') return changeStatus(b, 'checked_in');
     if (a === 'checkout') return changeStatus(b, 'checked_out');
@@ -216,6 +218,14 @@
     await save(b, patch);
   }
 
+  async function resendMail(b, btn) {
+    if (!confirm(`Send the ${b.status === 'cancelled' ? 'cancellation' : b.status === 'pending' ? 'booking' : 'confirmation'} email again to ${b.guest_email}?\nYou get a copy in Cc. (Uses 1 of your free EmailJS emails.)`)) return;
+    btn.disabled = true;
+    try { await Notify.resend(b, settings); H.toast('Email sent to ' + b.guest_email); }
+    catch (e) { H.toast('Email not sent: ' + (e.message || e), 'err'); }
+    btn.disabled = false;
+  }
+
   async function deleteBooking(b) {
     const typed = prompt(`DELETE ${b.invoice_no} (${b.guest_name}) permanently?\nThis cannot be undone. Tip: use Cancel to keep a record.\n\nType DELETE to confirm:`);
     if (typed === null) return;
@@ -240,11 +250,13 @@
       <button class="btn btn-primary btn-sm" id="mDl">⬇ Download PDF</button>
       <button class="btn btn-light btn-sm" id="mPrint">🖨 Print</button>
       ${b.guest_phone ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${Admin.waToGuest(b, settings)}">Send on WhatsApp</a>` : ''}
+      ${b.guest_email ? '<button class="btn btn-light btn-sm" id="mMail">✉ Resend mail</button>' : ''}
       <button class="btn btn-light btn-sm" id="mCopy">🔗 Copy guest link</button>
       <a class="btn btn-light btn-sm" href="editor.html?id=${b.id}">Edit</a>
       <button class="btn btn-light btn-sm" id="mClose">✕ Close</button>`;
     $('#modal').classList.remove('hidden');
     $('#mClose').onclick = () => $('#modal').classList.add('hidden');
+    if ($('#mMail')) $('#mMail').onclick = (e) => resendMail(b, e.currentTarget);
     $('#mPrint').onclick = () => Invoice.printData(b, settings);
     $('#mDl').onclick = () => Invoice.downloadFromData(b, settings);
     $('#mCopy').onclick = async () => { const l = Admin.invoiceLink(b); try { await navigator.clipboard.writeText(l); H.toast('Link copied'); } catch { prompt('Copy:', l); } };

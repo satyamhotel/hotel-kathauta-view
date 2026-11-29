@@ -35,6 +35,17 @@
       <button class="btn btn-outline" id="copyBtn">🔗 Copy link</button>
     </div>`;
 
+  // cancellation: only within 24 hours of booking, and only by contacting the hotel
+  if (b.status !== 'cancelled' && b.status !== 'checked_in' && b.status !== 'checked_out' && b.created_at) {
+    const cw = H.cancelWindow(b.created_at);
+    const cancelMsg = `Hello ${s.hotel_name},\nI want to cancel my booking.\nInvoice No: ${b.invoice_no}\nName: ${b.guest_name}`;
+    const left = cw.hoursLeft >= 1 ? `about ${Math.floor(cw.hoursLeft)} hour${Math.floor(cw.hoursLeft) > 1 ? 's' : ''}` : 'less than an hour';
+    top.insertAdjacentHTML('beforeend', cw.open
+      ? `<div class="notice" style="text-align:left"><b>Need to cancel?</b> Cancellation is allowed only within 24 hours of booking — you have ${left} left. Contact us on WhatsApp or call.
+          <div class="inv-actions" style="margin-top:10px"><a class="btn btn-wa" target="_blank" rel="noopener" href="${H.waLink(s.whatsapp_number, cancelMsg)}">💬 Cancel on WhatsApp</a><a class="btn btn-outline" href="tel:${H.digits(s.phone)}">📞 Call to cancel</a></div></div>`
+      : `<div class="notice" style="text-align:left"><b>Cancellation:</b> the 24-hour cancellation window has passed, so this booking can no longer be cancelled. For any help, contact us on WhatsApp or call ${esc(s.phone)}.</div>`);
+  }
+
   $('#dlBtn').addEventListener('click', async (e) => {
     e.target.disabled = true; e.target.textContent = 'Preparing…';
     try { await Invoice.downloadPdf($('#invoiceBox'), b); } catch (err) { console.error(err); window.print(); }

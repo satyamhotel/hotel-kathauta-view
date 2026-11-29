@@ -150,6 +150,7 @@
       loadAvailability();
       return show(H.errMsg(error));
     }
+    if (!(window.Notify && Notify.enabled())) console.warn('EmailJS is OFF: fill EMAILJS_PUBLIC_KEY / SERVICE_ID / TEMPLATE_ID in js/config.js');
     if (window.Notify && Notify.enabled()) {
       btn.textContent = 'Sending confirmation…';
       const r = calc();

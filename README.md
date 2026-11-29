@@ -254,3 +254,17 @@ Ye tab hota hai jab SQL file PowerShell se bina `-Encoding UTF8` ke copy hui ho.
 
 - Map ke neeche: **Share location** (phone me share menu), **WhatsApp**, **Copy address**, **Get directions**.
 - Mobile par **Open in your app**: Google Maps, Apple Maps (iPhone), Waze, Uber, Ola (seedha hotel drop location ke saath), aur Rapido, Porter, Zomato, Swiggy, Blinkit, Zepto (address copy hota hai, app me paste karo - in apps ka public destination link nahi hota).
+
+
+## Automatic email (EmailJS) - sahi setting
+
+`js/config.js` me teen value bharo (config.js ko kisi zip se overwrite mat karna, warna email band ho jayega):
+`EMAILJS_PUBLIC_KEY` (EmailJS -> Account -> General), `EMAILJS_SERVICE_ID` (Email Services), `EMAILJS_TEMPLATE_ID` (Email Templates).
+Template: To Email `{{to_email}}`, Reply To `{{reply_to}}`, Cc = hotel ka email, Subject `{{subject}}`, Content me `{{message}}`.
+Ab ek booking par sirf **1 email** jaati hai: guest ko (aur Cc me hotel ko). Guest ne email nahi diya to sirf hotel ko.
+
+## Resend mail + 24-hour cancellation
+
+- Dashboard me jis booking me guest ka email hai, wahan **✉ Resend mail** button (invoice popup me bhi). Status ke hisaab se "received / confirmed / cancelled" mail jaati hai, aapko Cc me copy milti hai. 1 mail = 1 EmailJS request.
+- Cancellation sirf booking ke **24 ghante ke andar**, WhatsApp ya call se. Ye text booking page, invoice page, invoice terms aur email me aata hai. Invoice page par 24 ghante ke andar "Cancel on WhatsApp / Call" button, uske baad "ab cancel nahi ho sakti" dikhta hai.
+- Purani invoice terms update karne ke liye `supabase/cancellation-policy.sql` ek baar run karo (ya Admin -> Settings -> Terms me line badlo).
