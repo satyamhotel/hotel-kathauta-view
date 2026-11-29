@@ -2,6 +2,11 @@
 (function () {
   const { esc, inr, money, fmtDate, num, amountInWords } = window.H;
 
+  // Signature + stamp images live in /assets (full URL so it works on invoice.html AND /admin pages)
+  const ASSET_BASE = (function () {
+    try { return new URL('../assets/', document.currentScript.src).href; } catch (e) { return '/assets/'; }
+  })();
+
   function renderInvoice(b, s) {
     s = s || H.DEFAULT_SETTINGS;
     const items = Array.isArray(b.line_items) ? b.line_items : [];
@@ -102,6 +107,10 @@
     <div class="inv-thanks">Thank you for choosing ${esc(s.hotel_name)}!</div>
     <div class="inv-sig">
       <strong>For ${esc(s.hotel_name)}</strong>
+      <div class="inv-sigbox">
+        <img class="inv-stampimg" alt="" src="${esc(s.stamp_url || ASSET_BASE + 'stamp.png')}" onerror="this.style.display='none'">
+        <img class="inv-sigimg" alt="" src="${esc(s.signature_url || ASSET_BASE + 'signature.png')}" onerror="this.style.display='none'">
+      </div>
       <div class="inv-line"></div>
       Authorised Signatory${s.owner_name ? '<br>' + esc(s.owner_name) + ' (Owner)' : ''}
     </div>
@@ -126,9 +135,17 @@
       String(b.guest_name || '').replace(/[^\w]+/g, '_')).replace(/_+$/, '') + '.pdf';
   }
 
+  // make sure signature / stamp / QR images are loaded before the PDF is captured
+  function waitForImages(root) {
+    const imgs = Array.from(root.querySelectorAll('img'));
+    return Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() :
+      new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); setTimeout(r, 4000); }))));
+  }
+
   async function downloadPdf(el, b) {
     if (!window.html2pdf) { window.print(); return; }
     const sheet = el.querySelector('.inv') || el;
+    await waitForImages(sheet);
     sheet.classList.add('inv-pdf');
     try {
     await html2pdf().set({
@@ -158,7 +175,7 @@
     document.body.classList.add('print-mode');
     const done = () => { document.body.classList.remove('print-mode'); host.innerHTML = ''; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
-    setTimeout(() => window.print(), 250);
+    waitForImages(host).then(() => setTimeout(() => window.print(), 250));
   }
 
   window.Invoice = { render: renderInvoice, downloadPdf, downloadFromData, printData, fileName: safeFileName };

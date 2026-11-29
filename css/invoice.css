@@ -43,7 +43,10 @@
 .inv-sign { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 26px; page-break-inside: avoid; }
 .inv-thanks { font-family: 'Playfair Display', Georgia, serif; font-style: italic; color: var(--im); font-size: 11pt; }
 .inv-sig { text-align: center; font-size: 9pt; }
-.inv-line { width: 190px; border-top: 1px solid #333; margin: 44px auto 4px; }
+.inv-line { width: 190px; border-top: 1px solid #333; margin: 0 auto 4px; }
+.inv-sigbox { position: relative; width: 210px; height: 88px; margin: 2px auto 0; }
+.inv-stampimg { position: absolute; left: -6px; top: -4px; width: 92px; height: 92px; opacity: .92; z-index: 1; }
+.inv-sigimg { position: absolute; left: 62px; bottom: 2px; height: 62px; width: auto; z-index: 2; }
 .inv-foot { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; text-align: center; font-size: 7.5pt; color: #999; border-top: 1px solid #eee; padding-top: 5px; }
 .inv-watermark { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%) rotate(-30deg); font-size: 80pt; font-weight: 800; color: rgba(180,35,24,.12); letter-spacing: 8px; pointer-events: none; }
 
