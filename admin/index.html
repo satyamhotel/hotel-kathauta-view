@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/invoice.css">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar">
+        <h1>Dashboard</h1>
+        <div class="inline" style="flex-wrap:wrap"><button class="btn btn-light btn-sm" id="alertBtn">🔔 Enable booking alerts</button><button class="btn btn-light btn-sm" id="refreshBtn">↻ Refresh</button><a class="btn btn-primary btn-sm" href="editor.html">+ Offline Booking / Invoice</a></div>
+      </div>
+
+      <div class="stat-grid" id="stats"></div>
+
+      <div class="card">
+        <h2>Occupancy — next 14 days</h2>
+        <div class="table-wrap" id="occBox"><div class="loader">Loading…</div></div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">Booked / total rooms per night. Green = free, orange = filling, red = full.</p>
+      </div>
+
+      <div class="card">
+        <div class="topbar" style="margin-bottom:10px"><h2 style="margin:0">Bookings</h2><button class="btn btn-light btn-sm" id="csvBtn">⬇ Export CSV</button></div>
+        <div class="filters">
+          <div><label>Search</label><input id="fQ" placeholder="Name, phone, invoice no…"></div>
+          <div><label>Status</label><select id="fStatus"><option value="">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="checked_in">Checked in</option><option value="checked_out">Checked out</option><option value="cancelled">Cancelled</option></select></div>
+          <div><label>Payment</label><select id="fPay"><option value="">All</option><option value="unpaid">Unpaid</option><option value="partial">Partial</option><option value="paid">Paid</option></select></div>
+          <div><label>Source</label><select id="fSrc"><option value="">All</option><option value="online">Online</option><option value="offline">Offline</option></select></div>
+          <div><label>Check-in from</label><input type="date" id="fFrom"></div>
+          <div><label>Check-in to</label><input type="date" id="fTo"></div>
+          <button class="btn btn-light btn-sm" id="fClear">Clear</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Invoice</th><th>Guest</th><th>Room</th><th>Stay</th><th class="r">Total</th><th class="r">Due</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="9" class="loader">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="muted" id="countLine" style="font-size:12.5px;margin:10px 0 0"></p>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="modal"><div class="modal-inner"><div class="modal-bar" id="modalBar"></div><div class="inv-wrap" id="modalBody"></div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/invoice.js"></script>
+  <script src="../js/admin/admin.js"></script>
+  <script src="../js/admin/dashboard.js"></script>
+</body>
+</html>

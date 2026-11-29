@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking & Invoice Editor | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/invoice.css">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar"><h1 id="pageTitle">New Offline Booking</h1><a class="btn btn-light btn-sm" href="index.html">← All bookings</a></div>
+
+      <div class="editor-layout">
+        <form id="ed" autocomplete="off">
+          <div class="card">
+            <h3>Invoice</h3>
+            <div class="grid-2">
+              <div class="field"><label>Invoice No. <span class="muted">(blank = next automatic number)</span></label><input id="invoice_no" placeholder="Auto"></div>
+              <div class="field"><label>Invoice date</label><input type="date" id="invoice_date"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Booking source</label><select id="source"><option value="offline">Offline</option><option value="online">Online</option></select></div>
+              <div class="field"><label>Booking status</label><select id="status"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="checked_in">Checked in</option><option value="checked_out">Checked out</option><option value="cancelled">Cancelled</option></select></div>
+            </div>
+
+            <h3>Guest / Bill to</h3>
+            <div class="grid-2">
+              <div class="field"><label>Guest name *</label><input id="guest_name" required></div>
+              <div class="field"><label>Phone</label><input id="guest_phone" type="tel"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Email</label><input id="guest_email" type="email"></div>
+              <div class="field"><label>Guest GSTIN (company)</label><input id="guest_gstin"></div>
+            </div>
+            <div class="field"><label>Address</label><textarea id="guest_address" rows="2" style="min-height:56px"></textarea></div>
+
+            <h3>Stay details</h3>
+            <div id="availWarn" class="warn-box hidden"></div>
+            <div class="grid-2">
+              <div class="field"><label>Room category <span class="muted">(blocks availability)</span></label><select id="category_id"></select></div>
+              <div class="field"><label>Room label on invoice</label><input id="room_label" placeholder="e.g. Super Deluxe (Double Room)"></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>No. of rooms</label><input type="number" id="num_rooms" min="0" value="1"></div>
+              <div class="field"><label>Guests</label><input type="number" id="num_guests" min="0" value="1"></div>
+              <div class="field"><label>Extra mattress</label><input type="number" id="extra_mattress" min="0" value="0"></div>
+            </div>
+            <div class="field"><label>Room numbers <span class="muted">(optional, e.g. 101, 102)</span></label><input id="room_numbers"></div>
+            <div class="grid-2">
+              <div class="field"><label>Check-in date</label><input type="date" id="check_in"></div>
+              <div class="field"><label>Check-in time</label><input id="check_in_time"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Check-out date</label><input type="date" id="check_out"></div>
+              <div class="field"><label>Check-out time</label><input id="check_out_time"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Nights / days</label><input type="number" id="nights" min="0" value="0"></div>
+              <div class="field" id="reqWrap"><label>Guest's special requests</label><input id="special_requests"></div>
+            </div>
+
+            <h3>Charges</h3>
+            <table class="items-table">
+              <thead><tr><th style="width:46%">Description</th><th>Rate (₹)</th><th style="width:13%">Days/Qty</th><th class="r">Amount</th><th></th></tr></thead>
+              <tbody id="items"></tbody>
+            </table>
+            <div class="inline" style="margin-top:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-light btn-sm" id="addItem">+ Add line</button>
+              <button type="button" class="btn btn-light btn-sm" id="autoItems">↻ Auto-fill room charges</button>
+            </div>
+            <div class="grid-3" style="margin-top:14px">
+              <div class="field"><label>Discount (₹)</label><input type="number" id="discount" min="0" step="0.01" value="0"></div>
+              <div class="field"><label class="inline" style="gap:6px"><input type="checkbox" id="gst_on"> Apply GST %</label><input type="number" id="gst_percent" min="0" step="0.01" value="5"></div>
+              <div class="field"><label>Advance received (₹)</label><input type="number" id="advance_paid" min="0" step="0.01" value="0"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Payment mode</label><input id="payment_mode" list="modes" placeholder="Cash / UPI / Card / Bank Transfer"><datalist id="modes"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>WhatsApp Pay</option><option>Cash / UPI / Card / Bank Transfer</option></datalist></div>
+              <div class="field"><label>Payment status</label><select id="payment_status"><option value="unpaid">Unpaid</option><option value="partial">Partial</option><option value="paid">Paid</option></select></div>
+            </div>
+            <div class="totals-box" id="totals"></div>
+
+            <h3>Notes &amp; terms</h3>
+            <div class="field"><label>Notes printed on invoice</label><textarea id="notes" rows="2" style="min-height:56px"></textarea></div>
+            <div class="field"><label class="inline" style="gap:6px"><input type="checkbox" id="use_default_terms" checked> Use default hotel terms</label><textarea id="terms" rows="5" placeholder="One term per line"></textarea></div>
+            <div class="field"><label>Internal notes <span class="muted">(never shown to guest)</span></label><textarea id="internal_notes" rows="2" style="min-height:56px"></textarea></div>
+          </div>
+
+          <div class="sticky-actions">
+            <button type="submit" class="btn btn-primary" id="saveBtn">💾 Save</button>
+            <button type="button" class="btn btn-gold" id="saveDlBtn">💾 Save &amp; Download PDF</button>
+            <button type="button" class="btn btn-light" id="printBtn">🖨 Print</button>
+            <a class="btn btn-wa hidden" id="waBtn" target="_blank" rel="noopener">WhatsApp guest</a>
+            <a class="btn btn-light hidden" id="copyBtn" href="#">Duplicate</a>
+            <button type="button" class="btn btn-danger hidden" id="delBtn">Delete</button>
+          </div>
+        </form>
+
+        <div class="preview-col">
+          <div class="preview-box" id="previewBox"><div class="inv-scale" id="preview"></div></div>
+          <p class="muted" style="font-size:12px;text-align:center;margin-top:6px">Live preview — A4</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/invoice.js"></script>
+  <script src="../js/admin/admin.js"></script>
+  <script src="../js/admin/editor.js"></script>
+</body>
+</html>

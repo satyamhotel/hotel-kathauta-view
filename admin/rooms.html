@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rooms & Prices | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar"><h1>Rooms &amp; Prices</h1><button class="btn btn-primary btn-sm" id="addBtn">+ Add category</button></div>
+      <p class="muted" style="margin-top:-8px">Change price, number of rooms, photos and amenities. "Total rooms" controls how many can be booked per night. For photos, upload images into the <b>assets/rooms/</b> folder of your project and write the path, e.g. <code>assets/rooms/deluxe-1.jpg</code> — or paste any image URL.</p>
+      <div id="list"><div class="loader">Loading…</div></div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/admin/admin.js"></script>
+  <script>
+  (async () => {
+    await Admin.guard('rooms');
+    const { $, esc } = H;
+    let cats = [];
+    const img = (u) => !u ? '' : /^https?:/.test(u) ? u : '../' + u;
+
+    async function load() {
+      const { data, error } = await sb.from('room_categories').select('*').order('sort_order');
+      if (error) return H.toast(H.errMsg(error), 'err');
+      cats = data; render();
+    }
+    function card(c) {
+      return `<form class="card room-form" data-id="${c.id || ''}">
+        <div class="room-edit">
+          <img src="${esc(img(c.image_url))}" alt="">
+          <div>
+            <div class="grid-3">
+              <div class="field"><label>Category name</label><input name="name" value="${esc(c.name)}" required></div>
+              <div class="field"><label>Room type</label><input name="room_type" value="${esc(c.room_type)}" placeholder="e.g. Double Room" required></div>
+              <div class="field"><label>URL slug</label><input name="slug" value="${esc(c.slug)}" pattern="[a-z0-9-]+" title="lowercase letters, numbers, dashes" required></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>Price per night (₹)</label><input name="price_per_night" type="number" min="0" step="1" value="${c.price_per_night}" required></div>
+              <div class="field"><label>Total rooms of this type</label><input name="total_rooms" type="number" min="0" value="${c.total_rooms}" required></div>
+              <div class="field"><label>Max guests per room</label><input name="max_guests" type="number" min="1" value="${c.max_guests}" required></div>
+            </div>
+            <div class="field"><label>Description</label><textarea name="description" rows="2" style="min-height:56px">${esc(c.description)}</textarea></div>
+            <div class="field"><label>Amenities (comma separated)</label><input name="amenities" value="${esc((c.amenities || []).join(', '))}"></div>
+            <div class="field"><label>More photos (comma separated paths, shown as a slider on the website)</label><input name="gallery" value="${esc((c.gallery || []).join(', '))}" placeholder="assets/rooms/deluxe-2.jpg, assets/rooms/deluxe-3.jpg"></div>
+            <div class="grid-3">
+              <div class="field"><label>Cover photo path / URL</label><input name="image_url" value="${esc(c.image_url)}"></div>
+              <div class="field"><label>Display order</label><input name="sort_order" type="number" value="${c.sort_order || 0}"></div>
+              <div class="field"><label>&nbsp;</label><label class="inline" style="gap:6px;color:var(--ink)"><input type="checkbox" name="active" ${c.active ? 'checked' : ''}> Show on website</label></div>
+            </div>
+            <div class="inline"><button class="btn btn-primary btn-sm" type="submit">Save</button>${c.id ? '<button class="btn btn-danger btn-sm" type="button" data-del>Delete</button>' : ''}</div>
+          </div>
+        </div></form>`;
+    }
+    function render() { $('#list').innerHTML = cats.map(card).join('') || '<div class="loader">No categories</div>'; }
+
+    $('#list').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, fd = new FormData(f), id = f.dataset.id;
+      const row = {
+        name: fd.get('name').trim(), room_type: fd.get('room_type').trim(), slug: fd.get('slug').trim(),
+        price_per_night: +fd.get('price_per_night'), total_rooms: +fd.get('total_rooms'), max_guests: +fd.get('max_guests'),
+        description: fd.get('description').trim(), image_url: fd.get('image_url').trim(), sort_order: +fd.get('sort_order') || 0,
+        amenities: fd.get('amenities').split(',').map((a) => a.trim()).filter(Boolean), active: !!fd.get('active'),
+        gallery: fd.get('gallery').split(',').map((a) => a.trim()).filter(Boolean),
+      };
+      const q = id ? sb.from('room_categories').update(row).eq('id', id) : sb.from('room_categories').insert(row);
+      const { error } = await q;
+      if (error) return H.toast(H.errMsg(error), 'err');
+      H.toast('Saved ' + row.name); load();
+    });
+    $('#list').addEventListener('click', async (e) => {
+      if (!e.target.hasAttribute('data-del')) return;
+      const f = e.target.closest('form'), c = cats.find((x) => x.id === +f.dataset.id);
+      if (!confirm(`Delete "${c.name}"? Old bookings keep their invoices. Tip: untick "Show on website" to hide it instead.`)) return;
+      const { error } = await sb.from('room_categories').delete().eq('id', c.id);
+      if (error) return H.toast(H.errMsg(error), 'err');
+      load();
+    });
+    $('#addBtn').onclick = () => {
+      cats.push({ name: '', room_type: '', slug: '', price_per_night: 0, total_rooms: 1, max_guests: 2, description: '', amenities: [], gallery: [], image_url: '', sort_order: cats.length + 1, active: true });
+      render(); window.scrollTo(0, document.body.scrollHeight);
+    };
+    load();
+  })();
+  </script>
+</body>
+</html>

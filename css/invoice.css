@@ -1,0 +1,64 @@
+/* A4 invoice sheet — same look as the hand-made invoice */
+.inv-wrap { overflow-x: auto; padding: 8px 0 24px; }
+.inv {
+  --im: #7a1f2b;
+  width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm 15mm 22mm;
+  background: #fff; color: #222; position: relative; box-sizing: border-box;
+  font-family: 'Poppins', 'DejaVu Sans', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45;
+  box-shadow: 0 4px 30px rgba(0,0,0,.12);
+}
+.inv * { box-sizing: border-box; }
+.inv h1, .inv h2, .inv h3, .inv p { margin: 0; }
+.inv table { border-collapse: collapse; }
+.inv-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 3px solid var(--im); padding-bottom: 10px; }
+.inv-hotel h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 21pt; color: var(--im); letter-spacing: .5px; }
+.inv-hotel p { font-size: 9pt; color: #444; margin-top: 4px; }
+.inv-title { text-align: right; flex-shrink: 0; }
+.inv-title h2 { font-size: 18pt; color: var(--im); letter-spacing: 3px; }
+.inv-title table { margin: 6px 0 0 auto; font-size: 9pt; }
+.inv-title td { padding: 1.5px 0 1.5px 10px; }
+.inv-title td:first-child { color: #666; }
+.inv-title td:last-child { font-weight: 600; }
+.inv-stamp { display: inline-block; margin-top: 8px; padding: 3px 10px; border: 2px solid; border-radius: 4px; font-size: 8pt; font-weight: 700; letter-spacing: 1.5px; }
+.inv-stamp-unpaid { color: #b42318; } .inv-stamp-partial { color: #b54708; } .inv-stamp-paid { color: #067647; }
+.inv-boxes { display: flex; gap: 12px; margin-top: 14px; }
+.inv-box { flex: 1; border: 1px solid #ddd; border-radius: 4px; padding: 10px 12px; }
+.inv-box h3, .inv-terms h3 { font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; color: var(--im); margin-bottom: 6px; }
+.inv-box p, .inv-box td { font-size: 9.5pt; }
+.inv-box td { padding: 1.5px 0; vertical-align: top; }
+.inv-box td:first-child { color: #666; padding-right: 12px; white-space: nowrap; }
+.inv-items { width: 100%; margin-top: 16px; font-size: 9.5pt; }
+.inv-items th { background: var(--im); color: #fff; padding: 7px 8px; text-align: left; font-weight: 600; }
+.inv-items td { padding: 8px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+.inv .r { text-align: right !important; } .inv .c { text-align: center !important; }
+.inv-sub { font-size: 8pt; color: #777; }
+.inv-totals { width: 50%; margin: 8px 0 0 auto; font-size: 9.5pt; }
+.inv-totals td { padding: 5px 8px; }
+.inv-totals td:last-child { text-align: right; }
+.inv-grand td { background: #f6ecee; font-weight: 700; font-size: 12pt; color: var(--im); border-top: 2px solid var(--im); }
+.inv-words { margin-top: 8px; font-size: 9.5pt; }
+.inv-due { color: var(--im); }
+.inv-terms { margin-top: 14px; font-size: 8.5pt; color: #444; }
+.inv-terms ol { padding-left: 16px; margin: 0; line-height: 1.6; }
+.inv-sign { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 26px; page-break-inside: avoid; }
+.inv-thanks { font-family: 'Playfair Display', Georgia, serif; font-style: italic; color: var(--im); font-size: 11pt; }
+.inv-sig { text-align: center; font-size: 9pt; }
+.inv-line { width: 190px; border-top: 1px solid #333; margin: 44px auto 4px; }
+.inv-foot { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; text-align: center; font-size: 7.5pt; color: #999; border-top: 1px solid #eee; padding-top: 5px; }
+.inv-watermark { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%) rotate(-30deg); font-size: 80pt; font-weight: 800; color: rgba(180,35,24,.12); letter-spacing: 8px; pointer-events: none; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; }
+  body * { visibility: hidden; }
+  .inv, .inv * { visibility: visible; }
+  .inv { position: absolute; left: 0; top: 0; box-shadow: none; margin: 0; }
+  .no-print { display: none !important; }
+  body.print-mode > *:not(#print-host) { display: none !important; }
+  body.print-mode #print-host { display: block !important; }
+}
+#print-host { display: none; }
+.inv.inv-pdf { min-height: 295mm; box-shadow: none; margin: 0; }
+.inv-qr { flex: 0 0 150px; text-align: center; }
+.inv-qr-img { width: 108px; height: 108px; display: block; margin: 0 auto; image-rendering: pixelated; }
+.inv-qr-amt { font-weight: 700; color: var(--im); font-size: 10pt; margin-top: 2px; }
