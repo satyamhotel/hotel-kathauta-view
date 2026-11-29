@@ -12,7 +12,7 @@
     if (bRes.error) { H.toast(H.errMsg(bRes.error), 'err'); return; }
     bookings = bRes.data; cats = cRes.data || [];
     detectNew();
-    renderStats(); renderOcc(); renderRows();
+    trackingBanner(); renderStats(); renderOcc(); renderRows();
   }
 
   // ---------- new booking alerts (live + every 60s) ----------
@@ -73,6 +73,23 @@
 
   const due = (b) => Math.max(num(b.total) - num(b.advance_paid), 0);
   const active = (b) => b.status !== 'cancelled';
+  const hasTracking = () => !bookings.length || ('checked_in_at' in bookings[0]);
+  // all times are stored in UTC and shown in IST
+  const dt = (v) => v ? new Date(v).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
+  const dtFull = (v) => {
+    if (!v) return '';
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(v)).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+  };
+  const stamps = (b) => [
+    b.checked_in_at && `In: ${dt(b.checked_in_at)}`, b.checked_out_at && `Out: ${dt(b.checked_out_at)}`,
+    b.cancelled_at && `Cancelled: ${dt(b.cancelled_at)}`, b.paid_at && `Paid: ${dt(b.paid_at)}`,
+  ].filter(Boolean).map((t) => `<small class="stamp">${esc(t)}</small>`).join('')
+    + (b.status === 'cancelled' && b.cancel_reason ? `<small class="stamp">Reason: ${esc(b.cancel_reason)}</small>` : '');
+  function trackingBanner() {
+    const el = $('#trackBanner'); if (!el) return;
+    el.classList.toggle('hidden', hasTracking());
+  }
 
   function renderStats() {
     const today = H.todayIST(), month = today.slice(0, 7);
@@ -112,6 +129,17 @@
       (!from || (b.check_in && b.check_in >= from)) && (!to || (b.check_in && b.check_in <= to)));
   }
 
+  function primaryAction(b) {
+    const m = {
+      pending: ['confirm', 'Confirm', 'btn-primary'],
+      confirmed: ['checkin', 'Check-in', 'btn-primary'],
+      checked_in: ['checkout', 'Check-out', 'btn-primary'],
+      cancelled: ['reopen', 'Reopen', 'btn-light'],
+      checked_out: ['undo_out', 'Undo check-out', 'btn-light'],
+    }[b.status];
+    return m ? `<button class="btn ${m[2]} btn-xs" data-act="${m[0]}">${m[1]}</button>` : '';
+  }
+
   function renderRows() {
     const list = filtered();
     $('#countLine').textContent = `${list.length} of ${bookings.length} bookings`;
@@ -124,32 +152,80 @@
         <td class="r"><b>${inr(b.total)}</b></td>
         <td class="r">${due(b) > 0 ? '<b style="color:var(--bad)">' + inr(due(b)) + '</b>' : '<span style="color:var(--ok)">—</span>'}</td>
         <td><span class="badge b-${b.payment_status}">${b.payment_status}</span></td>
-        <td><select class="st-${b.status}" data-act="status">${Object.entries(Admin.statusLabel).map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+        <td><select class="st-${b.status}" data-act="status">${Object.entries(Admin.statusLabel).map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`).join('')}</select>${stamps(b)}</td>
         <td><div class="row-actions">
+          ${primaryAction(b)}
           <button class="btn btn-light btn-xs" data-act="view">Invoice</button>
           <a class="btn btn-light btn-xs" href="editor.html?id=${b.id}">Edit</a>
-          ${due(b) > 0 ? '<button class="btn btn-light btn-xs" data-act="paid">Mark paid</button>' : ''}
+          ${due(b) > 0 && b.status !== 'cancelled' ? '<button class="btn btn-light btn-xs" data-act="paid">Mark paid</button>' : ''}
           ${b.guest_phone ? `<a class="btn btn-wa btn-xs" target="_blank" rel="noopener" href="${Admin.waToGuest(b, settings)}">WhatsApp</a>` : ''}
+          ${b.status !== 'cancelled' && b.status !== 'checked_out' ? '<button class="btn btn-danger btn-xs" data-act="cancel">Cancel</button>' : ''}
+          <button class="btn btn-danger btn-xs" data-act="delete" title="Delete permanently">Delete</button>
         </div></td>
       </tr>`).join('') || '<tr><td colspan="9" class="loader">No bookings found.</td></tr>';
   }
 
   $('#rows').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-act]'); if (!btn || btn.tagName === 'SELECT') return;
-    const b = bookings.find((x) => x.id === btn.closest('tr').dataset.id);
-    if (btn.dataset.act === 'view') openInvoice(b);
-    if (btn.dataset.act === 'paid') {
+    const b = bookings.find((x) => x.id === btn.closest('tr').dataset.id); if (!b) return;
+    const a = btn.dataset.act;
+    if (a === 'view') return openInvoice(b);
+    if (a === 'paid') {
       const mode = prompt(`Mark ${b.invoice_no} as fully paid (${inr(b.total)}).\nPayment mode?`, b.payment_mode || 'UPI');
       if (mode === null) return;
-      await save(b, { advance_paid: b.total, payment_status: 'paid', payment_mode: mode, status: b.status === 'pending' ? 'confirmed' : b.status });
+      return save(b, { advance_paid: b.total, payment_status: 'paid', payment_mode: mode, status: b.status === 'pending' ? 'confirmed' : b.status });
     }
+    if (a === 'confirm') return changeStatus(b, 'confirmed');
+    if (a === 'checkin') return changeStatus(b, 'checked_in');
+    if (a === 'checkout') return changeStatus(b, 'checked_out');
+    if (a === 'cancel') return changeStatus(b, 'cancelled');
+    if (a === 'reopen') return changeStatus(b, b.checked_in_at ? 'checked_in' : 'confirmed');
+    if (a === 'undo_out') return changeStatus(b, 'checked_in');
+    if (a === 'delete') return deleteBooking(b);
   });
   $('#rows').addEventListener('change', async (e) => {
     if (e.target.dataset.act !== 'status') return;
     const b = bookings.find((x) => x.id === e.target.closest('tr').dataset.id);
-    if (e.target.value === 'cancelled' && !confirm(`Cancel booking ${b.invoice_no}? The rooms will become available again.`)) { e.target.value = b.status; return; }
-    await save(b, { status: e.target.value });
+    const to = e.target.value;
+    e.target.value = b.status; // restore until confirmed
+    await changeStatus(b, to);
   });
+
+  // one place for every status change: asks the right confirmation, then the database stamps the time
+  async function changeStatus(b, to) {
+    if (to === b.status) return;
+    const today = H.todayIST();
+    const patch = { status: to };
+    if (b.status === 'cancelled' && b.category_id && b.check_in && b.check_out) {
+      // rooms may have been re-sold while this booking was cancelled
+      const { data: av } = await sb.rpc('get_availability', { p_check_in: b.check_in, p_check_out: b.check_out, p_exclude: b.id });
+      const row = (av || []).find((r) => r.category_id === b.category_id);
+      if (row && num(b.num_rooms) > row.available && !confirm(`Only ${row.available} of those rooms are free for ${H.fmtDate(b.check_in)} to ${H.fmtDate(b.check_out)}. Reopening will overbook. Reopen anyway?`)) return;
+    }
+    if (to === 'checked_in') {
+      if (b.check_in && b.check_in > today && !confirm(`${b.guest_name} is booked from ${H.fmtDate(b.check_in)}, which is not today. Check in now anyway?`)) return;
+    }
+    if (to === 'checked_out') {
+      if (due(b) > 0 && !confirm(`Balance due is ${inr(due(b))} for ${b.invoice_no}.\nCheck out anyway? (You can use "Mark paid" first.)`)) return;
+    }
+    if (to === 'cancelled') {
+      const reason = prompt(`Cancel booking ${b.invoice_no} (${b.guest_name})?\nThe rooms become available again.\n\nReason (optional):`, '');
+      if (reason === null) return;
+      if (hasTracking()) patch.cancel_reason = reason.trim();
+    }
+    await save(b, patch);
+  }
+
+  async function deleteBooking(b) {
+    const typed = prompt(`DELETE ${b.invoice_no} (${b.guest_name}) permanently?\nThis cannot be undone. Tip: use Cancel to keep a record.\n\nType DELETE to confirm:`);
+    if (typed === null) return;
+    if (typed.trim() !== 'DELETE') { H.toast('Not deleted — you must type DELETE exactly.', 'err'); return; }
+    const { error } = await sb.from('bookings').delete().eq('id', b.id);
+    if (error) { H.toast(H.errMsg(error), 'err'); return; }
+    bookings = bookings.filter((x) => x.id !== b.id);
+    knownIds && knownIds.delete(b.id);
+    H.toast('Booking deleted'); renderStats(); renderOcc(); renderRows();
+  }
 
   async function save(b, patch) {
     const { data, error } = await sb.from('bookings').update(patch).eq('id', b.id).select().single();
@@ -176,10 +252,10 @@
   $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.add('hidden'); });
 
   $('#csvBtn').onclick = () => {
-    const cols = ['invoice_no', 'invoice_date', 'source', 'status', 'guest_name', 'guest_phone', 'guest_email', 'room_label', 'num_rooms', 'num_guests', 'extra_mattress', 'check_in', 'check_out', 'nights', 'subtotal', 'discount', 'coupon_code', 'gst_amount', 'total', 'advance_paid', 'payment_status', 'payment_mode'];
+    const cols = ['invoice_no', 'invoice_date', 'source', 'status', 'guest_name', 'guest_phone', 'guest_email', 'room_label', 'num_rooms', 'num_guests', 'extra_mattress', 'check_in', 'check_out', 'nights', 'subtotal', 'discount', 'coupon_code', 'gst_amount', 'total', 'advance_paid', 'payment_status', 'payment_mode', 'confirmed_at', 'checked_in_at', 'checked_out_at', 'cancelled_at', 'cancel_reason', 'paid_at'];
     // guest-typed text starting with = + - @ would run as a formula in Excel — prefix it with an apostrophe
     const cell = (v) => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x) && isNaN(Number(x))) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
-    const csv = [cols.join(',')].concat(filtered().map((b) => cols.map((c) => cell(b[c])).join(','))).join('\n');
+    const csv = [cols.join(',')].concat(filtered().map((b) => cols.map((c) => cell(/_at$/.test(c) ? dtFull(b[c]) : b[c])).join(','))).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
     a.download = `bookings_${H.todayIST()}.csv`; a.click();
@@ -188,6 +264,40 @@
   ['#fQ', '#fStatus', '#fPay', '#fSrc', '#fFrom', '#fTo'].forEach((s) => $(s).addEventListener('input', renderRows));
   $('#fClear').onclick = () => { ['#fQ', '#fStatus', '#fPay', '#fSrc', '#fFrom', '#fTo'].forEach((s) => { $(s).value = ''; }); renderRows(); };
   $('#refreshBtn').onclick = () => { H.clearSettingsCache(); H.getSettings().then((s) => { settings = s; load(); }); };
+
+
+  // ---------- activity log (every check-in / check-out / cancel / delete / payment, with time) ----------
+  let logRows = [];
+  const evLabel = { created: 'Created', confirmed: 'Confirmed', checked_in: 'Checked in', checked_out: 'Checked out', cancelled: 'Cancelled', reopened: 'Reopened', deleted: 'Deleted', pending: 'Set to pending', payment_paid: 'Paid', payment_partial: 'Part payment', payment_unpaid: 'Marked unpaid' };
+  function renderLog() {
+    const q = $('#lQ').value.trim().toLowerCase(), ev = $('#lEv').value, from = $('#lFrom').value, to = $('#lTo').value;
+    const list = logRows.filter((r) => {
+      const day = dtFull(r.created_at).slice(0, 10);
+      return (!q || [r.invoice_no, r.guest_name, r.note, r.actor].join(' ').toLowerCase().includes(q)) && (!ev || r.event === ev) && (!from || day >= from) && (!to || day <= to);
+    });
+    $('#logRows').innerHTML = list.map((r) => `<tr><td>${esc(dtFull(r.created_at))}</td><td><span class="badge ev-${esc(r.event)}">${esc(evLabel[r.event] || r.event)}</span></td><td><b>${esc(r.invoice_no || '')}</b></td><td>${esc(r.guest_name || '')}</td><td>${esc(r.note || '')}</td><td><small>${esc(r.actor || 'website')}</small></td></tr>`).join('') || '<tr><td colspan="6" class="loader">No activity found.</td></tr>';
+    $('#logCount').textContent = `${list.length} of ${logRows.length} entries (times in IST)`;
+    return list;
+  }
+  async function openLog() {
+    $('#logModal').classList.remove('hidden');
+    $('#logRows').innerHTML = '<tr><td colspan="6" class="loader">Loading…</td></tr>';
+    const { data, error } = await sb.from('booking_events').select('*').order('created_at', { ascending: false }).range(0, 4999);
+    if (error) { $('#logRows').innerHTML = '<tr><td colspan="6" class="loader">Activity log not set up yet. Run supabase/booking-tracking.sql once in Supabase SQL Editor.</td></tr>'; return; }
+    logRows = data || []; renderLog();
+  }
+  $('#logBtn').onclick = openLog;
+  $('#logClose').onclick = () => $('#logModal').classList.add('hidden');
+  $('#logModal').addEventListener('click', (e) => { if (e.target.id === 'logModal') $('#logModal').classList.add('hidden'); });
+  ['#lQ', '#lEv', '#lFrom', '#lTo'].forEach((x) => $(x).addEventListener('input', renderLog));
+  $('#logCsv').onclick = () => {
+    const cell = (v) => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x) && isNaN(Number(x))) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
+    const rows = renderLog().map((r) => [dtFull(r.created_at), r.event, r.invoice_no, r.guest_name, r.note, r.actor].map(cell).join(','));
+    const csv = ['time_ist,event,invoice_no,guest_name,note,by'].concat(rows).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    a.download = `booking_activity_${H.todayIST()}.csv`; a.click();
+  };
 
   setupAlertsButton();
   load();

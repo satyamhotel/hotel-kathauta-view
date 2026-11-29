@@ -21,7 +21,71 @@ document.addEventListener('click', (e) => {
 });
 
 /* Fills hotel details (name, phone, WhatsApp…) on public pages from the Settings table */
-const HOTEL_MAP_LINK = 'https://www.google.com/maps?q=26.85476,81.0355409&z=17&hl=en';
+const HOTEL_LAT = 26.85476, HOTEL_LNG = 81.0355409;
+const HOTEL_MAP_LINK = `https://www.google.com/maps?q=${HOTEL_LAT},${HOTEL_LNG}&z=17&hl=en`;
+
+/* Share location + "open in app" buttons under the map */
+function buildMapTools(s) {
+  const box = H.$('#mapTools'); if (!box) return;
+  const name = s.hotel_name || 'Hotel Kathauta View';
+  const addr = s.address || '';
+  const ll = `${HOTEL_LAT},${HOTEL_LNG}`;
+  const enc = encodeURIComponent;
+  const shareLink = `https://www.google.com/maps/search/?api=1&query=${ll}`;
+  const shareText = `${name}\n${addr}\n${shareLink}`;
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+
+  const copy = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+      const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (er) { /* ignore */ } t.remove(); return ok;
+    }
+  };
+
+  // apps that accept a destination in the link
+  const direct = [
+    ['Google Maps', '🗺️', `https://www.google.com/maps/dir/?api=1&destination=${ll}`],
+    isIOS ? ['Apple Maps', '🧭', `https://maps.apple.com/?daddr=${ll}&q=${enc(name)}`] : null,
+    ['Waze', '🚙', `https://waze.com/ul?ll=${ll}&navigate=yes`],
+    ['Uber', '🚕', `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(name)}&dropoff%5Bformatted_address%5D=${enc(addr)}&dropoff%5Blatitude%5D=${HOTEL_LAT}&dropoff%5Blongitude%5D=${HOTEL_LNG}`],
+    ['Ola', '🚖', `https://olawebcdn.com/assets/ola-universal-link.html?drop_lat=${HOTEL_LAT}&drop_lng=${HOTEL_LNG}&dsw=yes&utm_source=hotel_website`],
+  ].filter(Boolean);
+  // apps without a public "destination" link: we copy the address, then open the app (paste it there)
+  const viaCopy = [
+    ['Rapido', '🏍️', 'https://www.rapido.bike/'],
+    ['Porter', '🚚', 'https://porter.in/'],
+    ['Zomato', '🍽️', 'https://www.zomato.com/'],
+    ['Swiggy', '🛵', 'https://www.swiggy.com/'],
+    ['Blinkit', '🛒', 'https://blinkit.com/'],
+    ['Zepto', '⚡', 'https://www.zeptonow.com/'],
+  ];
+
+  const tile = (n, ic, href, copyFirst) => `<a class="app-tile" href="${H.esc(href)}" target="_blank" rel="noopener"${copyFirst ? ' data-copy="1"' : ''}><span class="ic">${ic}</span><span>${n}</span></a>`;
+  box.innerHTML = `
+    <div class="map-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="shareLoc">📤 Share location</button>
+      <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(shareText)}">WhatsApp</a>
+      <button type="button" class="btn btn-outline btn-sm" id="copyLoc">📋 Copy address</button>
+      <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${direct[0][2]}">➡ Get directions</a>
+    </div>
+    ${isMobile ? `<div class="app-open"><b>Open in your app</b>
+      <div class="app-grid">${direct.map((d) => tile(d[0], d[1], d[2], false)).join('')}${viaCopy.map((d) => tile(d[0], d[1], d[2], true)).join('')}</div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">For Rapido, Porter, Zomato, Swiggy, Blinkit and Zepto the hotel address is copied — just paste it as your drop / delivery address in the app.</p></div>` : ''}`;
+
+  H.$('#shareLoc').onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: name, text: `${name}\n${addr}`, url: shareLink }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    H.toast((await copy(shareText)) ? 'Location link copied — paste it anywhere to share' : 'Could not copy. Use the WhatsApp button.', 'ok');
+  };
+  H.$('#copyLoc').onclick = async () => { H.toast((await copy(`${name}, ${addr}`)) ? 'Address copied' : 'Could not copy', 'ok'); };
+  box.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[data-copy]'); if (!a) return;
+    if (await copy(`${name}, ${addr}`)) H.toast('Address copied — paste it in the app', 'ok');
+  });
+}
 window.applySiteSettings = async function () {
   H.notConfiguredBanner();
   const s = await H.getSettings();
@@ -35,6 +99,7 @@ window.applySiteSettings = async function () {
     // exact hotel location (Admin > Settings > "Google Maps embed URL" can still override this)
     const src = s.map_embed_url || (HOTEL_MAP_LINK + '&output=embed');
     map.innerHTML = `<iframe src="${H.esc(src)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>`;
+    buildMapTools(s);
   }
   return s;
 };

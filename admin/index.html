@@ -18,8 +18,10 @@
     <main class="main">
       <div class="topbar">
         <h1>Dashboard</h1>
-        <div class="inline" style="flex-wrap:wrap"><button class="btn btn-light btn-sm" id="alertBtn">🔔 Enable booking alerts</button><button class="btn btn-light btn-sm" id="refreshBtn">↻ Refresh</button><a class="btn btn-primary btn-sm" href="editor.html">+ Offline Booking / Invoice</a></div>
+        <div class="inline" style="flex-wrap:wrap"><button class="btn btn-light btn-sm" id="alertBtn">🔔 Enable booking alerts</button><button class="btn btn-light btn-sm" id="logBtn">📜 Activity log</button><button class="btn btn-light btn-sm" id="refreshBtn">↻ Refresh</button><a class="btn btn-primary btn-sm" href="editor.html">+ Offline Booking / Invoice</a></div>
       </div>
+
+      <div class="card hidden" id="trackBanner" style="border-color:var(--warn)"><b>One-time setup needed:</b> run <code>supabase/booking-tracking.sql</code> in Supabase → SQL Editor so check-in / check-out / cancel times are saved. Buttons work meanwhile, but times are not recorded until then.</div>
 
       <div class="stat-grid" id="stats"></div>
 
@@ -52,6 +54,19 @@
   </div>
 
   <div class="modal hidden" id="modal"><div class="modal-inner"><div class="modal-bar" id="modalBar"></div><div class="inv-wrap" id="modalBody"></div></div></div>
+
+  <div class="modal hidden" id="logModal"><div class="modal-inner" style="max-width:1000px;background:#fff">
+    <div class="modal-bar"><button class="btn btn-light btn-sm" id="logCsv">⬇ Export CSV</button><button class="btn btn-light btn-sm" id="logClose">✕ Close</button></div>
+    <h2 style="margin:0 0 10px;color:var(--maroon)">Activity log</h2>
+    <div class="filters">
+      <div><label>Search</label><input id="lQ" placeholder="Invoice, guest, note…"></div>
+      <div><label>Action</label><select id="lEv"><option value="">All</option><option value="created">Created</option><option value="confirmed">Confirmed</option><option value="checked_in">Checked in</option><option value="checked_out">Checked out</option><option value="cancelled">Cancelled</option><option value="reopened">Reopened</option><option value="deleted">Deleted</option><option value="payment_paid">Paid</option><option value="payment_partial">Part payment</option></select></div>
+      <div><label>From</label><input type="date" id="lFrom"></div>
+      <div><label>To</label><input type="date" id="lTo"></div>
+    </div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Time (IST)</th><th>Action</th><th>Invoice</th><th>Guest</th><th>Note</th><th>By</th></tr></thead><tbody id="logRows"></tbody></table></div>
+    <p class="muted" id="logCount" style="font-size:12.5px;margin:10px 0 0"></p>
+  </div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>

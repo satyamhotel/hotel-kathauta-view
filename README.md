@@ -238,3 +238,19 @@ File edit karo → VS Code Source Control → message likho → **Commit** → *
 
 Ye tab hota hai jab SQL file PowerShell se bina `-Encoding UTF8` ke copy hui ho. SQL Editor me `supabase/fix-encoding.sql` ek baar run karo. SQL copy karte waqt ye use karo:
 `Get-Content .\supabase\schema.sql -Raw -Encoding UTF8 | Set-Clipboard`
+
+
+---
+
+## Check-in / Check-out / Cancel / Delete + time record (Admin -> Dashboard)
+
+1. **Ek baar** Supabase -> SQL Editor me `supabase/booking-tracking.sql` run karo (safe, dobara run kar sakte ho). Isse har booking par time save hone lagta hai aur activity log banta hai.
+2. Dashboard me har booking ke saath buttons: **Confirm -> Check-in -> Check-out** (status ke hisaab se ek hi button dikhta hai), **Cancel** (reason pooch kar), **Reopen**, **Undo check-out**, **Delete** (type `DELETE` likhna padta hai).
+3. Status ke neeche time dikhta hai (In / Out / Cancelled / Paid, IST me). Time database khud lagata hai, browser se badla nahi ja sakta.
+4. **Activity log** (upar button): kisne kab kya kiya, search + date filter + **Export CSV**. Booking delete hone ke baad bhi log me record rehta hai.
+5. **Export CSV** (bookings) me ab confirmed/checked-in/checked-out/cancelled/paid time aur cancel reason bhi aate hain - report ke liye.
+
+## Website map: Share location + app buttons
+
+- Map ke neeche: **Share location** (phone me share menu), **WhatsApp**, **Copy address**, **Get directions**.
+- Mobile par **Open in your app**: Google Maps, Apple Maps (iPhone), Waze, Uber, Ola (seedha hotel drop location ke saath), aur Rapido, Porter, Zomato, Swiggy, Blinkit, Zepto (address copy hota hai, app me paste karo - in apps ka public destination link nahi hota).

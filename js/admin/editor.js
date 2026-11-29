@@ -37,7 +37,7 @@
       current = data;
       $('#pageTitle').textContent = 'Edit ' + data.invoice_no;
     } else {
-      $('#invoice_no').value = ''; $('#invoice_date').value = H.todayIST(); $('#source').value = 'offline';
+      $('#invoice_no').value = ''; $('#invoice_date').value = H.todayIST(); $('#source').value = 'offline'; $('#status').value = 'confirmed';
       $('#advance_paid').value = 0; $('#payment_status').value = 'unpaid';
       $('#pageTitle').textContent = 'New booking (copy of ' + data.invoice_no + ')';
     }
@@ -208,7 +208,10 @@
   $('#saveDlBtn').onclick = async () => { const b = await save(); if (b) Invoice.downloadFromData(b, s); };
   $('#printBtn').onclick = () => { const b = collect(); b.invoice_no = b.invoice_no || (current && current.invoice_no) || ''; Invoice.printData(b, s); };
   $('#delBtn').onclick = async () => {
-    if (!current || !confirm(`Delete ${current.invoice_no} permanently? (Tip: set status to "Cancelled" instead to keep a record.)`)) return;
+    if (!current) return;
+    const typed = prompt(`DELETE ${current.invoice_no} (${current.guest_name}) permanently? This cannot be undone.\nTip: set status to "Cancelled" instead to keep a record.\n\nType DELETE to confirm:`);
+    if (typed === null) return;
+    if (typed.trim() !== 'DELETE') return H.toast('Not deleted — you must type DELETE exactly.', 'err');
     const { error } = await sb.from('bookings').delete().eq('id', current.id);
     if (error) return H.toast(H.errMsg(error), 'err');
     location.href = 'index.html';

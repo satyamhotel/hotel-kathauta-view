@@ -127,3 +127,12 @@ table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
 .pe-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .pe-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; position: sticky; bottom: -16px; background: #fff; padding: 10px 0 2px; border-top: 1px solid var(--line); }
 @media (max-width: 520px) { .pe-tools label { grid-template-columns: 90px 1fr; } .pe-foot .btn { flex: 1; } }
+
+/* booking tracking */
+.stamp { display: block; font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.hidden { display: none !important; }
+.ev-checked_in, .ev-payment_paid { background: #e3f4ea; color: var(--ok); }
+.ev-checked_out { background: #eceae8; color: var(--muted); }
+.ev-cancelled, .ev-deleted { background: #fde8e7; color: var(--bad); }
+.ev-confirmed, .ev-created, .ev-reopened { background: #e6efff; color: #175cd3; }
+.ev-payment_partial, .ev-pending { background: #fff3dc; color: var(--warn); }
