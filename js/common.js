@@ -10,9 +10,29 @@
 
   const H = {};
   H.configured = !!window.sb;
+  // Repairs text that was saved with the wrong encoding, e.g. "â€“" instead of "–" or "Ã—" instead of "×"
+  const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+  const BAD_ENC = /[\u00C2-\u00F4][\u0080-\u00BF\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178]/;
+  H.fixText = (s) => {
+    if (typeof s !== 'string' || !BAD_ENC.test(s)) return s;
+    try {
+      const bytes = [];
+      for (const ch of s) {
+        const c = ch.codePointAt(0);
+        if (c < 0x100) bytes.push(c); else if (CP1252[c] !== undefined) bytes.push(CP1252[c]); else return s;
+      }
+      return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes));
+    } catch (e) { return s; }
+  };
+  H.fixDeep = (v) => {
+    if (typeof v === 'string') return H.fixText(v);
+    if (Array.isArray(v)) return v.map(H.fixDeep);
+    if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = H.fixDeep(v[k]); return o; }
+    return v;
+  };
   H.$ = (s, r = document) => r.querySelector(s);
   H.$$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  H.esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  H.esc = (v) => H.fixText(String(v ?? '')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   H.num = (v) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
   H.round2 = (n) => Math.round((H.num(n) + Number.EPSILON) * 100) / 100;
   H.money = (n) => H.num(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -114,8 +134,8 @@
     if (!H.configured) return H.DEFAULT_SETTINGS;
     const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
     if (error) { console.error(error); return H.DEFAULT_SETTINGS; }
-    settingsCache = data;
-    return data;
+    settingsCache = H.fixDeep(data);
+    return settingsCache;
   };
   H.clearSettingsCache = () => { settingsCache = null; };
 

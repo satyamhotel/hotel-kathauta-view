@@ -224,3 +224,17 @@ File edit karo → VS Code Source Control → message likho → **Commit** → *
 | Login error "Invalid login credentials" | User banate waqt Auto Confirm tick tha? Password check karo |
 | GitHub Pages 404 | Settings → Pages me branch main / root select hai? 2–3 min wait |
 | Website par purana version | Browser me `Ctrl + Shift + R` |
+
+
+---
+
+## Room photos: device se upload + edit (Admin -> Rooms & Prices)
+
+1. **Ek baar** Supabase -> SQL Editor me `supabase/storage-setup.sql` run karo (public bucket `room-images` banta hai; sirf admin upload/delete kar sakta hai).
+2. Admin -> Rooms & Prices -> **+ Add photos** (phone/computer se). Har photo: **Edit** (crop, rotate, flip, zoom, brightness, contrast, colour), **Replace**, **Delete**, left/right move, **star = cover photo**.
+3. Room card par **Save** dabao — tabhi photos upload hoti hain / delete hoti hain.
+
+## Galat characters (a-hat, Euro...) dikhe to
+
+Ye tab hota hai jab SQL file PowerShell se bina `-Encoding UTF8` ke copy hui ho. SQL Editor me `supabase/fix-encoding.sql` ek baar run karo. SQL copy karte waqt ye use karo:
+`Get-Content .\supabase\schema.sql -Raw -Encoding UTF8 | Set-Clipboard`

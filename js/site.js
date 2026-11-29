@@ -21,6 +21,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* Fills hotel details (name, phone, WhatsApp…) on public pages from the Settings table */
+const HOTEL_MAP_LINK = 'https://www.google.com/maps?q=26.85476,81.0355409&z=17&hl=en';
 window.applySiteSettings = async function () {
   H.notConfiguredBanner();
   const s = await H.getSettings();
@@ -31,7 +32,8 @@ window.applySiteSettings = async function () {
   const yr = H.$('#yr'); if (yr) yr.textContent = new Date().getFullYear();
   const map = H.$('#mapBox');
   if (map) {
-    const src = s.map_embed_url || ('https://www.google.com/maps?q=' + encodeURIComponent(s.hotel_name + ', ' + s.address) + '&output=embed');
+    // exact hotel location (Admin > Settings > "Google Maps embed URL" can still override this)
+    const src = s.map_embed_url || (HOTEL_MAP_LINK + '&output=embed');
     map.innerHTML = `<iframe src="${H.esc(src)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>`;
   }
   return s;

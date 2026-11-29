@@ -16,7 +16,7 @@
     <aside class="sidebar" id="sidebar"></aside>
     <main class="main">
       <div class="topbar"><h1>Rooms &amp; Prices</h1><button class="btn btn-primary btn-sm" id="addBtn">+ Add category</button></div>
-      <p class="muted" style="margin-top:-8px">Change price, number of rooms, photos and amenities. "Total rooms" controls how many can be booked per night. For photos, upload images into the <b>assets/rooms/</b> folder of your project and write the path, e.g. <code>assets/rooms/deluxe-1.jpg</code> — or paste any image URL.</p>
+      <p class="muted" style="margin-top:-8px">Change price, number of rooms, photos and amenities. "Total rooms" controls how many can be booked per night. Photos: use <b>+ Add photos</b> to upload from your phone or computer, then <b>Edit</b> (crop / rotate / brightness), <b>Replace</b>, <b>Delete</b> or move them. The first photo is the cover. Press <b>Save</b> on the room to publish the changes.</p>
       <div id="list"><div class="loader">Loading…</div></div>
     </main>
   </div>
@@ -24,6 +24,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/admin/admin.js"></script>
+  <script src="../js/admin/photos.js"></script>
   <script>
   (async () => {
     await Admin.guard('rooms');
@@ -38,9 +39,16 @@
     }
     function card(c) {
       return `<form class="card room-form" data-id="${c.id || ''}">
-        <div class="room-edit">
-          <img src="${esc(img(c.image_url))}" alt="">
+        <div class="room-edit" style="display:block">
           <div>
+            <div class="field"><label>Photos (first photo = cover, shown first on the website)</label>
+              <div class="ph-grid" data-photos></div>
+              <div class="inline" style="margin-top:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-outline btn-sm" data-ph-add>+ Add photos</button>
+                <button type="button" class="btn btn-light btn-sm" data-ph-url>+ Add by link</button>
+              </div>
+              <input type="file" accept="image/*" multiple hidden data-ph-file>
+            </div>
             <div class="grid-3">
               <div class="field"><label>Category name</label><input name="name" value="${esc(c.name)}" required></div>
               <div class="field"><label>Room type</label><input name="room_type" value="${esc(c.room_type)}" placeholder="e.g. Double Room" required></div>
@@ -53,9 +61,7 @@
             </div>
             <div class="field"><label>Description</label><textarea name="description" rows="2" style="min-height:56px">${esc(c.description)}</textarea></div>
             <div class="field"><label>Amenities (comma separated)</label><input name="amenities" value="${esc((c.amenities || []).join(', '))}"></div>
-            <div class="field"><label>More photos (comma separated paths, shown as a slider on the website)</label><input name="gallery" value="${esc((c.gallery || []).join(', '))}" placeholder="assets/rooms/deluxe-2.jpg, assets/rooms/deluxe-3.jpg"></div>
             <div class="grid-3">
-              <div class="field"><label>Cover photo path / URL</label><input name="image_url" value="${esc(c.image_url)}"></div>
               <div class="field"><label>Display order</label><input name="sort_order" type="number" value="${c.sort_order || 0}"></div>
               <div class="field"><label>&nbsp;</label><label class="inline" style="gap:6px;color:var(--ink)"><input type="checkbox" name="active" ${c.active ? 'checked' : ''}> Show on website</label></div>
             </div>
@@ -63,21 +69,35 @@
           </div>
         </div></form>`;
     }
-    function render() { $('#list').innerHTML = cats.map(card).join('') || '<div class="loader">No categories</div>'; }
+    const ctrls = new WeakMap();   // photo manager of each room card
+    function mountPhotos(form, c) { ctrls.set(form, Photos.mount(form, c)); }
+    function render() {
+      $('#list').innerHTML = cats.map(card).join('') || '<div class="loader">No categories</div>';
+      $('#list').querySelectorAll('form.room-form').forEach((f, i) => mountPhotos(f, cats[i]));
+    }
 
     $('#list').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.target, fd = new FormData(f), id = f.dataset.id;
+      const saveBtn = f.querySelector('button[type=submit]'), btnText = saveBtn.textContent;
+      const ctl = ctrls.get(f);
+      saveBtn.disabled = true;
+      let photos;
+      try { photos = await ctl.collect(fd.get('slug'), (i, n) => { saveBtn.textContent = `Uploading photo ${i}/${n}…`; }); }
+      catch (err) { saveBtn.disabled = false; saveBtn.textContent = btnText; return H.toast(H.errMsg(err), 'err'); }
+      saveBtn.textContent = 'Saving…';
       const row = {
         name: fd.get('name').trim(), room_type: fd.get('room_type').trim(), slug: fd.get('slug').trim(),
         price_per_night: +fd.get('price_per_night'), total_rooms: +fd.get('total_rooms'), max_guests: +fd.get('max_guests'),
-        description: fd.get('description').trim(), image_url: fd.get('image_url').trim(), sort_order: +fd.get('sort_order') || 0,
+        description: fd.get('description').trim(), image_url: photos[0] || '', sort_order: +fd.get('sort_order') || 0,
         amenities: fd.get('amenities').split(',').map((a) => a.trim()).filter(Boolean), active: !!fd.get('active'),
-        gallery: fd.get('gallery').split(',').map((a) => a.trim()).filter(Boolean),
+        gallery: photos.slice(1),
       };
       const q = id ? sb.from('room_categories').update(row).eq('id', id) : sb.from('room_categories').insert(row);
       const { error } = await q;
+      saveBtn.disabled = false; saveBtn.textContent = btnText;
       if (error) return H.toast(H.errMsg(error), 'err');
+      await ctl.commit();
       H.toast('Saved ' + row.name); load();
     });
     $('#list').addEventListener('click', async (e) => {
@@ -89,8 +109,12 @@
       load();
     });
     $('#addBtn').onclick = () => {
-      cats.push({ name: '', room_type: '', slug: '', price_per_night: 0, total_rooms: 1, max_guests: 2, description: '', amenities: [], gallery: [], image_url: '', sort_order: cats.length + 1, active: true });
-      render(); window.scrollTo(0, document.body.scrollHeight);
+      const c = { name: '', room_type: '', slug: '', price_per_night: 0, total_rooms: 1, max_guests: 2, description: '', amenities: [], gallery: [], image_url: '', sort_order: cats.length + 1, active: true };
+      cats.push(c);
+      const list = $('#list'); if (!list.querySelector('form')) list.innerHTML = '';
+      list.insertAdjacentHTML('beforeend', card(c));
+      mountPhotos(list.lastElementChild, c);
+      list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     load();
   })();
