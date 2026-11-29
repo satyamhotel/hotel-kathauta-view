@@ -195,3 +195,5 @@ section { padding: 80px 0; }
 .app-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 500; background: #fff; }
 .app-tile .ic { font-size: 22px; line-height: 1; }
 .app-tile:active { background: var(--maroon-l); }
+
+.amen small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
