@@ -7,8 +7,8 @@
    NEVER put the "service_role" / "secret" key here.
    ===================================================================== */
 window.APP_CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-ID.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-ANON-OR-PUBLISHABLE-KEY',
+  SUPABASE_URL: 'https://ddwabhpovjpoiqfomsqx.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_bBadt-uhoBVoEdukDEiv4A_fM136bg9',
 
   /* OPTIONAL — automatic booking emails (free, 200 emails/month) via EmailJS.
      Leave empty to switch off. Setup: README → "Automatic emails". */
