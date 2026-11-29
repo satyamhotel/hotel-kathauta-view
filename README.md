@@ -224,3 +224,5 @@ File edit karo → VS Code Source Control → message likho → **Commit** → *
 | Login error "Invalid login credentials" | User banate waqt Auto Confirm tick tha? Password check karo |
 | GitHub Pages 404 | Settings → Pages me branch main / root select hai? 2–3 min wait |
 | Website par purana version | Browser me `Ctrl + Shift + R` |
+#   h o t e l - k a t h a u t a - v i e w  
+ 
