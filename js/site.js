@@ -21,8 +21,13 @@ document.addEventListener('click', (e) => {
 });
 
 /* Fills hotel details (name, phone, WhatsApp…) on public pages from the Settings table */
+// Exact Google Maps place of the hotel (shared link: https://maps.app.goo.gl/tr2cNC5DU7bEVAUG7)
+const HOTEL_MAP_SHORT = 'https://maps.app.goo.gl/tr2cNC5DU7bEVAUG7';
+const HOTEL_PLACE = 'SHIV DREAM HOTEL, 3/193, Vikalp Khand, Indira Nagar, Gomti Nagar, Lucknow, Uttar Pradesh 226016';
+window.HOTEL_MAP_SHORT = HOTEL_MAP_SHORT;
+// Only used by Uber / Ola, which need coordinates (the other apps use the place name above)
 const HOTEL_LAT = 26.85476, HOTEL_LNG = 81.0355409;
-const HOTEL_MAP_LINK = `https://www.google.com/maps?q=${HOTEL_LAT},${HOTEL_LNG}&z=17&hl=en`;
+const HOTEL_MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(HOTEL_PLACE)}&z=17&hl=en&output=embed`;
 
 /* Share location + "open in app" buttons under the map */
 function buildMapTools(s) {
@@ -31,7 +36,7 @@ function buildMapTools(s) {
   const addr = s.address || '';
   const ll = `${HOTEL_LAT},${HOTEL_LNG}`;
   const enc = encodeURIComponent;
-  const shareLink = `https://www.google.com/maps/search/?api=1&query=${ll}`;
+  const shareLink = HOTEL_MAP_SHORT;
   const shareText = `${name}\n${addr}\n${shareLink}`;
   const ua = navigator.userAgent || '';
   const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
@@ -46,9 +51,9 @@ function buildMapTools(s) {
 
   // apps that accept a destination in the link
   const direct = [
-    ['Google Maps', '🗺️', `https://www.google.com/maps/dir/?api=1&destination=${ll}`],
-    isIOS ? ['Apple Maps', '🧭', `https://maps.apple.com/?daddr=${ll}&q=${enc(name)}`] : null,
-    ['Waze', '🚙', `https://waze.com/ul?ll=${ll}&navigate=yes`],
+    ['Google Maps', '🗺️', `https://www.google.com/maps/dir/?api=1&destination=${enc(HOTEL_PLACE)}`],
+    isIOS ? ['Apple Maps', '🧭', `https://maps.apple.com/?daddr=${enc(HOTEL_PLACE)}&q=${enc(name)}`] : null,
+    ['Waze', '🚙', `https://waze.com/ul?q=${enc(HOTEL_PLACE)}&navigate=yes`],
     ['Uber', '🚕', `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(name)}&dropoff%5Bformatted_address%5D=${enc(addr)}&dropoff%5Blatitude%5D=${HOTEL_LAT}&dropoff%5Blongitude%5D=${HOTEL_LNG}`],
     ['Ola', '🚖', `https://olawebcdn.com/assets/ola-universal-link.html?drop_lat=${HOTEL_LAT}&drop_lng=${HOTEL_LNG}&dsw=yes&utm_source=hotel_website`],
   ].filter(Boolean);
@@ -69,6 +74,7 @@ function buildMapTools(s) {
       <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(shareText)}">WhatsApp</a>
       <button type="button" class="btn btn-outline btn-sm" id="copyLoc">📋 Copy address</button>
       <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${direct[0][2]}">➡ Get directions</a>
+      <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${HOTEL_MAP_SHORT}">📍 Open in Google Maps</a>
     </div>
     ${isMobile ? `<div class="app-open"><b>Open in your app</b>
       <div class="app-grid">${direct.map((d) => tile(d[0], d[1], d[2], false)).join('')}${viaCopy.map((d) => tile(d[0], d[1], d[2], true)).join('')}</div>
@@ -97,7 +103,7 @@ window.applySiteSettings = async function () {
   const map = H.$('#mapBox');
   if (map) {
     // exact hotel location (Admin > Settings > "Google Maps embed URL" can still override this)
-    const src = s.map_embed_url || (HOTEL_MAP_LINK + '&output=embed');
+    const src = s.map_embed_url || HOTEL_MAP_EMBED;
     map.innerHTML = `<iframe src="${H.esc(src)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>`;
     buildMapTools(s);
   }

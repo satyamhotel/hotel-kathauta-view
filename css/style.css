@@ -225,3 +225,27 @@ section { padding: 80px 0; }
 .faq details p { margin: 0; color: var(--muted); }
 .foot-seo { margin: 10px 0 0; max-width: 420px; font-size: 13px; opacity: .8; }
 .page-hero-sub { margin: 10px 0 0; max-width: 640px; font-size: 15px; opacity: .88; }
+
+/* guest reviews */
+#reviews { padding: 70px 0; background: #fff; }
+.rev-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; max-width: 980px; margin: 0 auto 26px; }
+.rev-score { display: flex; align-items: center; gap: 14px; }
+.rev-score .big { font: 700 46px 'Playfair Display', serif; color: var(--maroon); line-height: 1; }
+.rev-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.stars { color: var(--gold); letter-spacing: 2px; font-size: 18px; }
+.stars .off { color: #ddd3c3; }
+.rev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; max-width: 1060px; margin: 0 auto; }
+.rev-card { background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.rev-card p { margin: 8px 0 0; color: var(--ink); font-size: 14.5px; overflow-wrap: anywhere; }
+.rev-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--maroon); color: var(--gold); display: grid; place-items: center; font: 700 17px 'Playfair Display', serif; flex-shrink: 0; }
+.rev-reply { margin-top: 12px; background: #fff; border-left: 3px solid var(--gold); padding: 8px 12px; border-radius: 6px; font-size: 13.5px; color: var(--muted); }
+.rev-form { max-width: 760px; margin: 0 auto 28px; background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.rev-form h3 { color: var(--maroon); font-size: 22px; }
+.rev-form-foot { display: flex; gap: 10px; flex-wrap: wrap; }
+.star-pick { display: flex; align-items: center; }
+.star-pick button { background: none; border: 0; cursor: pointer; font-size: 34px; line-height: 1; color: #ddd3c3; padding: 0 3px; transition: transform .1s; }
+.star-pick button.on { color: var(--gold); }
+.star-pick button:hover { transform: scale(1.15); }
+.center { text-align: center; grid-column: 1 / -1; }
+@media (max-width: 640px) { .rev-form .grid-2 { grid-template-columns: 1fr; } .rev-top { justify-content: center; text-align: center; } .rev-score { justify-content: center; } }

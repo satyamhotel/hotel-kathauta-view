@@ -23,22 +23,22 @@ update public.room_categories set slug = 'family-deluxe' where slug = 'family' a
 update public.room_categories set slug = 'premium-suite' where slug = 'super-family' and not exists (select 1 from public.room_categories where slug = 'premium-suite');
 
 insert into public.room_categories (slug, name, room_type, price_per_night, max_guests, total_rooms, sort_order)
-values ('deluxe','Deluxe','Single Room',1000,2,3,1), ('family-deluxe','Family Deluxe','1 Room · 2 Beds',1800,4,1,2),
+values ('deluxe','Deluxe','Single Room',1000,2,3,1), ('family-deluxe','Family Deluxe','1 Room · 2 Double Beds',1800,4,1,2),
        ('super-deluxe','Super Deluxe','1 Room + Kitchen',2000,3,1,3), ('premium-suite','Premium Suite','2 Rooms + Kitchen',2500,6,2,4)
 on conflict (slug) do nothing;
 
 update public.room_categories set name='Deluxe', room_type='Single Room', price_per_night=1000, max_guests=2, total_rooms=3, sort_order=1, active=true,
-  description='A cosy single room with a comfortable single bed — ideal for solo travellers and business stays. Up to 2 guests.',
-  amenities=array['Single Bed','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/deluxe-1.jpg', gallery=array['assets/rooms/deluxe-2.jpg','assets/rooms/deluxe-3.jpg'] where slug='deluxe';
-update public.room_categories set name='Family Deluxe', room_type='1 Room · 2 Beds', price_per_night=1800, max_guests=4, total_rooms=1, sort_order=2, active=true,
-  description='A roomy family room with two beds — comfortable for a small family or a group of friends. Up to 4 guests.',
-  amenities=array['2 Beds','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/family-deluxe-1.jpg', gallery=array['assets/rooms/family-deluxe-2.jpg','assets/rooms/family-deluxe-3.jpg'] where slug='family-deluxe';
+  description='A cosy room with a comfortable double bed — ideal for solo travellers and business stays. Up to 2 guests.',
+  amenities=array['Double Bed','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/deluxe-1.jpg', gallery=array['assets/rooms/deluxe-2.jpg','assets/rooms/deluxe-3.jpg'] where slug='deluxe';
+update public.room_categories set name='Family Deluxe', room_type='1 Room · 2 Double Beds', price_per_night=1800, max_guests=4, total_rooms=1, sort_order=2, active=true,
+  description='A roomy family room with two double beds — comfortable for a small family or a group of friends. Up to 4 guests.',
+  amenities=array['2 Double Beds','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/family-deluxe-1.jpg', gallery=array['assets/rooms/family-deluxe-2.jpg','assets/rooms/family-deluxe-3.jpg'] where slug='family-deluxe';
 update public.room_categories set name='Super Deluxe', room_type='1 Room + Kitchen', price_per_night=2000, max_guests=3, total_rooms=1, sort_order=3, active=true,
-  description='A single-bed room with its own kitchen — a home-like stay for longer visits. Up to 3 guests.',
-  amenities=array['Single Bed','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/super-deluxe-1.jpg', gallery=array['assets/rooms/super-deluxe-2.jpg','assets/rooms/super-deluxe-3.jpg'] where slug='super-deluxe';
+  description='A double-bed room with its own kitchen — a home-like stay for longer visits. Up to 3 guests.',
+  amenities=array['Double Bed','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/super-deluxe-1.jpg', gallery=array['assets/rooms/super-deluxe-2.jpg','assets/rooms/super-deluxe-3.jpg','assets/rooms/super-deluxe-4.jpg'] where slug='super-deluxe';
 update public.room_categories set name='Premium Suite', room_type='2 Rooms + Kitchen', price_per_night=2500, max_guests=6, total_rooms=2, sort_order=4, active=true,
   description='Our largest option: two rooms with a private kitchen — the most space for big families and groups. Up to 6 guests.',
-  amenities=array['2 Rooms','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/premium-suite-1.jpg', gallery=array['assets/rooms/premium-suite-2.jpg','assets/rooms/premium-suite-3.jpg','assets/rooms/premium-suite-4.jpg'] where slug='premium-suite';
+  amenities=array['2 Rooms','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'], image_url='assets/rooms/premium-suite-1.jpg', gallery=array['assets/rooms/premium-suite-2.jpg','assets/rooms/premium-suite-3.jpg','assets/rooms/premium-suite-4.jpg','assets/rooms/premium-suite-5.jpg','assets/rooms/premium-suite-6.jpg'] where slug='premium-suite';
 
 -- 4. booking function with coupon support + GST after discount
 -- (older versions had no coupon argument — drop them so only one create_booking exists)

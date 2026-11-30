@@ -22,6 +22,7 @@ window.Admin = {
       ['index.html', 'dashboard', '📊', 'Dashboard & Bookings'],
       ['editor.html', 'editor', '🧾', 'New Offline Booking'],
       ['rooms.html', 'rooms', '🛏️', 'Rooms & Prices'],
+      ['reviews.html', 'reviews', '⭐', 'Guest Reviews'],
       ['settings.html', 'settings', '⚙️', 'Settings'],
       ['../index.html', 'site', '🌐', 'View Website'],
     ];

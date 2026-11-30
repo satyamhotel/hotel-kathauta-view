@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reviews | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar"><h1>Guest Reviews</h1>
+        <div class="inline"><select id="fStatus" style="width:auto"><option value="">All</option><option value="pending" selected>Waiting for approval</option><option value="approved">Approved (on website)</option><option value="hidden">Hidden</option></select>
+        <button class="btn btn-light btn-sm" id="refreshBtn">↻ Refresh</button></div></div>
+      <div class="card hidden" id="setupBanner" style="border-color:var(--warn)"><b>One-time setup needed:</b> run <code>supabase/reviews.sql</code> in Supabase → SQL Editor, then refresh this page.</div>
+      <div id="list"><div class="loader">Loading…</div></div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/admin/admin.js"></script>
+  <script src="../js/admin/reviews.js"></script>
+</body>
+</html>

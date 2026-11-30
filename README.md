@@ -12,7 +12,7 @@ Full-stack hotel reservation website — **100% free hosting**:
 
 **Guest website**
 - Home page: rooms, amenities, about, contact, Google map, WhatsApp button
-- 4 room categories: **Deluxe** (Single Room, ₹1000, 3 rooms), **Family Deluxe** (1 room, 2 beds, ₹1800, 1 room), **Super Deluxe** (1 room + kitchen, ₹2000, 1 room), **Premium Suite** (2 rooms + kitchen, ₹2500, 2 suites)
+- 4 room categories: **Deluxe** (Single Room, ₹1000, 3 rooms), **Family Deluxe** (1 room, 2 double beds, ₹1800, 1 room), **Super Deluxe** (1 room + kitchen, ₹2000, 1 room), **Premium Suite** (2 rooms + kitchen, ₹2500, 2 suites)
 - **Coupon `HKV10`**: guest booking page par code daale to room + mattress par **10% discount** (price database me check hota hai). Code/percent Admin → Settings me badal sakte ho.
 - **Extra mattress ₹500 / night** (Settings me badal sakte ho)
 - Live availability check (dates ke hisaab se kitne room bache hain)
@@ -277,4 +277,12 @@ Ab ek booking par sirf **1 email** jaati hai: guest ko (aur Cc me hotel ko). Gue
 - Custom domain lagao to `index.html`, `booking.html`, `sitemap.xml`, `robots.txt` me `https://hotel-kathauta-view.pages.dev` ko naye domain se replace karo (VS Code: Ctrl+Shift+H).
 - Home page par rooms ke 4 cards plain HTML me hain (search engines ke liye). Website khulne par Supabase ke live rooms/prices unki jagah le lete hain.
 - `404.html`: galat URL par asli 404 page dikhata hai.
-- `google6e7af928c94174b3.html` aur `google56dbe795bf72e762.html`: Google Search Console verification files (do accounts ke liye). Jis account ko rakhna hai uski file delete mat karna, warna verification hat jayegi. `index.html` ke head me bhi ek verification meta tag hai.
+- `google56dbe795bf72e762.html`: Google Search Console verification file. Isko delete mat karna, warna verification hat jayegi. `index.html` ke head me bhi ek verification meta tag hai.
+
+## Guest reviews (verified guests only)
+1. Supabase → SQL Editor → run `supabase/reviews.sql` once.
+2. Guests write a review from the **Reviews** section on the home page. They must enter the invoice number and the mobile number used for the booking, so only real guests can post. One review per booking; the name is shown as "First L.".
+3. New reviews are hidden until you approve them: Admin → **Guest Reviews** → Approve / Hide / Reply / Delete.
+
+## Map location
+The map and all direction buttons use the Google Maps place https://maps.app.goo.gl/tr2cNC5DU7bEVAUG7 (see `js/site.js`). If Admin → Settings → "Google Maps embed URL" is filled, it overrides the map — keep it empty to use this place.

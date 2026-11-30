@@ -58,21 +58,21 @@ create table if not exists public.room_categories (
 
 insert into public.room_categories (slug, name, room_type, description, price_per_night, max_guests, total_rooms, amenities, image_url, gallery, sort_order) values
  ('deluxe', 'Deluxe', 'Single Room',
-  'A cosy single room with a comfortable single bed — ideal for solo travellers and business stays. Up to 2 guests.',
-  1000, 2, 3, array['Single Bed','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
+  'A cosy room with a comfortable double bed — ideal for solo travellers and business stays. Up to 2 guests.',
+  1000, 2, 3, array['Double Bed','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
   'assets/rooms/deluxe-1.jpg', array['assets/rooms/deluxe-2.jpg','assets/rooms/deluxe-3.jpg'], 1),
- ('family-deluxe', 'Family Deluxe', '1 Room · 2 Beds',
-  'A roomy family room with two beds — comfortable for a small family or a group of friends. Up to 4 guests.',
-  1800, 4, 1, array['2 Beds','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
+ ('family-deluxe', 'Family Deluxe', '1 Room · 2 Double Beds',
+  'A roomy family room with two double beds — comfortable for a small family or a group of friends. Up to 4 guests.',
+  1800, 4, 1, array['2 Double Beds','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
   'assets/rooms/family-deluxe-1.jpg', array['assets/rooms/family-deluxe-2.jpg','assets/rooms/family-deluxe-3.jpg'], 2),
  ('super-deluxe', 'Super Deluxe', '1 Room + Kitchen',
-  'A single-bed room with its own kitchen — a home-like stay for longer visits. Up to 3 guests.',
-  2000, 3, 1, array['Single Bed','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
-  'assets/rooms/super-deluxe-1.jpg', array['assets/rooms/super-deluxe-2.jpg','assets/rooms/super-deluxe-3.jpg'], 3),
+  'A double-bed room with its own kitchen — a home-like stay for longer visits. Up to 3 guests.',
+  2000, 3, 1, array['Double Bed','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
+  'assets/rooms/super-deluxe-1.jpg', array['assets/rooms/super-deluxe-2.jpg','assets/rooms/super-deluxe-3.jpg','assets/rooms/super-deluxe-4.jpg'], 3),
  ('premium-suite', 'Premium Suite', '2 Rooms + Kitchen',
   'Our largest option: two rooms with a private kitchen — the most space for big families and groups. Up to 6 guests.',
   2500, 6, 2, array['2 Rooms','Private Kitchen','Air Conditioning','Free Wi-Fi','LED TV','Attached Bathroom','Hot Water'],
-  'assets/rooms/premium-suite-1.jpg', array['assets/rooms/premium-suite-2.jpg','assets/rooms/premium-suite-3.jpg','assets/rooms/premium-suite-4.jpg'], 4)
+  'assets/rooms/premium-suite-1.jpg', array['assets/rooms/premium-suite-2.jpg','assets/rooms/premium-suite-3.jpg','assets/rooms/premium-suite-4.jpg','assets/rooms/premium-suite-5.jpg','assets/rooms/premium-suite-6.jpg'], 4)
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------------
