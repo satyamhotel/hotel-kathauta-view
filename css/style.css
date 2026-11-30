@@ -205,6 +205,7 @@ section { padding: 80px 0; }
 .hero .eyebrow, .page-hero .eyebrow { color: var(--gold); }
 .hero .hero-seo { font-size: 15px; opacity: .85; margin-top: 4px; }
 .gallery-grid img, .about-art img { height: auto; }
+.about-art img { width: 100%; max-height: 520px; object-fit: cover; object-position: top; }
 .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
 .why-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
 .why-card h3 { font-size: 19px; color: var(--maroon); margin-bottom: 8px; }
