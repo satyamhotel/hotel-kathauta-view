@@ -277,4 +277,4 @@ Ab ek booking par sirf **1 email** jaati hai: guest ko (aur Cc me hotel ko). Gue
 - Custom domain lagao to `index.html`, `booking.html`, `sitemap.xml`, `robots.txt` me `https://hotel-kathauta-view.pages.dev` ko naye domain se replace karo (VS Code: Ctrl+Shift+H).
 - Home page par rooms ke 4 cards plain HTML me hain (search engines ke liye). Website khulne par Supabase ke live rooms/prices unki jagah le lete hain.
 - `404.html`: galat URL par asli 404 page dikhata hai.
-
+- `google6e7af928c94174b3.html`: Google Search Console verification file. Isko delete mat karna, warna verification hat jayegi.
