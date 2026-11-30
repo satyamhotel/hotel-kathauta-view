@@ -24,16 +24,18 @@
 
   // rooms
   const grid = H.$('#roomsGrid');
-  if (!H.configured) { grid.innerHTML = '<div class="loader">Connect the database to show rooms.</div>'; return; }
+  // The four room cards in index.html are plain HTML (for search engines and slow connections).
+  // If the database is not connected or fails, they stay on screen; otherwise live rooms replace them.
+  if (!H.configured) return;
   const { data, error } = await sb.from('room_categories').select('*').eq('active', true).order('sort_order');
-  if (error) { grid.innerHTML = `<div class="loader">Could not load rooms: ${H.esc(H.errMsg(error))}</div>`; return; }
+  if (error) { console.warn('Could not load rooms:', H.errMsg(error)); return; }
   grid.innerHTML = data.map((c) => {
     const pics = [c.image_url].concat(c.gallery || []).filter(Boolean);
     if (!pics.length) pics.push('assets/rooms/placeholder.svg');
     return `
     <article class="room-card">
       <div class="room-img" data-lbgroup>
-        <div class="slides">${pics.map((u, i) => `<img src="${H.esc(u)}" alt="${H.esc(c.name)} — photo ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
+        <div class="slides">${pics.map((u, i) => `<img src="${H.esc(u)}" alt="${H.esc(c.name)} room at Hotel Kathauta View, Gomti Nagar Lucknow — photo ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
         ${pics.length > 1 ? `<button class="sl-btn prev" type="button" aria-label="Previous photo">‹</button><button class="sl-btn next" type="button" aria-label="Next photo">›</button><span class="sl-count">1 / ${pics.length}</span>` : ''}
         <span class="room-type">${H.esc(c.room_type)}</span></div>
       <div class="room-body">
@@ -43,7 +45,7 @@
         <div class="chips">${(c.amenities || []).map((a) => `<span class="chip">${H.esc(a)}</span>`).join('')}</div>
         <div class="room-foot">
           <div class="price">${H.inr0(c.price_per_night)} <small>/ night</small></div>
-          <a class="btn btn-primary" href="booking.html?cat=${encodeURIComponent(c.slug)}">Book Now</a>
+          <a class="btn btn-primary" href="booking.html?cat=${encodeURIComponent(c.slug)}" aria-label="Book ${H.esc(c.name)} room">Book Now</a>
         </div>
       </div>
     </article>`; }).join('') || '<div class="loader">No rooms listed yet.</div>';

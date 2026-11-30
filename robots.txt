@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://hotel-kathauta-view.pages.dev/sitemap.xml

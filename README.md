@@ -268,3 +268,13 @@ Ab ek booking par sirf **1 email** jaati hai: guest ko (aur Cc me hotel ko). Gue
 - Dashboard me jis booking me guest ka email hai, wahan **✉ Resend mail** button (invoice popup me bhi). Status ke hisaab se "received / confirmed / cancelled" mail jaati hai, aapko Cc me copy milti hai. 1 mail = 1 EmailJS request.
 - Cancellation sirf booking ke **24 ghante ke andar**, WhatsApp ya call se. Ye text booking page, invoice page, invoice terms aur email me aata hai. Invoice page par 24 ghante ke andar "Cancel on WhatsApp / Call" button, uske baad "ab cancel nahi ho sakti" dikhta hai.
 - Purani invoice terms update karne ke liye `supabase/cancellation-policy.sql` ek baar run karo (ya Admin -> Settings -> Terms me line badlo).
+
+
+## SEO: sitemap.xml + robots.txt
+
+- `sitemap.xml` (sirf public pages: home + booking) aur `robots.txt` project ke root me hain. Admin (`/admin/`) aur invoice search me nahi aate.
+- Live hone ke baad Google Search Console me `sitemap.xml` submit karo.
+- Custom domain lagao to `index.html`, `booking.html`, `sitemap.xml`, `robots.txt` me `https://hotel-kathauta-view.pages.dev` ko naye domain se replace karo (VS Code: Ctrl+Shift+H).
+- Home page par rooms ke 4 cards plain HTML me hain (search engines ke liye). Website khulne par Supabase ke live rooms/prices unki jagah le lete hain.
+- `404.html`: galat URL par asli 404 page dikhata hai.
+
