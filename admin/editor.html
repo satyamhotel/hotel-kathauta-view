@@ -42,6 +42,14 @@
             </div>
             <div class="field"><label>Address</label><textarea id="guest_address" rows="2" style="min-height:56px"></textarea></div>
 
+            <div id="foodBlock" class="hidden">
+              <h3>Food order details</h3>
+              <div class="grid-2">
+                <div class="field"><label>Order type</label><select id="order_type"><option>Dine-in</option><option>Room service</option><option>Takeaway</option></select></div>
+                <div class="field"><label>Room / table no. <span class="muted">(optional)</span></label><input id="food_table" placeholder="e.g. Room 102 / Table 3"></div>
+              </div>
+            </div>
+            <div id="stayBlock">
             <h3>Stay details</h3>
             <div id="availWarn" class="warn-box hidden"></div>
             <div class="grid-2">
@@ -67,6 +75,7 @@
               <div class="field" id="reqWrap"><label>Guest's special requests</label><input id="special_requests"></div>
             </div>
 
+            </div>
             <h3>Charges</h3>
             <table class="items-table">
               <thead><tr><th style="width:46%">Description</th><th>Rate (₹)</th><th style="width:13%">Days/Qty</th><th class="r">Amount</th><th></th></tr></thead>
@@ -75,6 +84,12 @@
             <div class="inline" style="margin-top:8px;flex-wrap:wrap">
               <button type="button" class="btn btn-light btn-sm" id="addItem">+ Add line</button>
               <button type="button" class="btn btn-light btn-sm" id="autoItems">↻ Auto-fill room charges</button>
+              <button type="button" class="btn btn-gold btn-sm" id="menuBtn">🍽 Add from food menu</button>
+            </div>
+            <div id="menuPicker" class="menu-picker hidden">
+              <div class="grid-2"><input id="mpQ" placeholder="Search dish…" autocomplete="off"><select id="mpCat"></select></div>
+              <div id="mpList" class="mp-list"></div>
+              <p class="muted" style="font-size:12px;margin:6px 0 0">Tap a dish to add it (tap again for more quantity). The menu rate is filled in; you can still change the rate or quantity in the table above.</p>
             </div>
             <div class="grid-3" style="margin-top:14px">
               <div class="field"><label>Discount (₹)</label><input type="number" id="discount" min="0" step="0.01" value="0"></div>
@@ -117,6 +132,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/invoice.js"></script>
+  <script src="../js/menu-data.js"></script>
   <script src="../js/admin/admin.js"></script>
   <script src="../js/admin/editor.js"></script>
 </body>

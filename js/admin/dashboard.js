@@ -40,9 +40,9 @@
   let unseen = 0;
   function notifyNew(list) {
     list.forEach((b) => {
-      H.toast(`🔔 New online booking: ${b.guest_name} — ${b.invoice_no} (${inr(b.total)})`);
+      H.toast(`🔔 New online ${isFoodB(b) ? 'FOOD ORDER' : 'booking'}: ${b.guest_name} — ${b.invoice_no} (${inr(b.total)})`);
       if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification('New booking — ' + b.invoice_no, { body: `${b.guest_name} · ${b.room_label || ''} · ${H.fmtDate(b.check_in)}`, icon: '../assets/favicon.svg' }); } catch (e) { /* ignore */ }
+        try { new Notification((isFoodB(b) ? 'New food order — ' : 'New booking — ') + b.invoice_no, { body: isFoodB(b) ? `${b.guest_name} · ${b.order_type || ''} ${b.room_numbers || ''} · ${inr(b.total)}` : `${b.guest_name} · ${b.room_label || ''} · ${H.fmtDate(b.check_in)}`, icon: '../assets/favicon.svg' }); } catch (e) { /* ignore */ }
       }
     });
     beep();
@@ -73,6 +73,7 @@
 
   const due = (b) => Math.max(num(b.total) - num(b.advance_paid), 0);
   const active = (b) => b.status !== 'cancelled';
+  const isFoodB = (b) => b.bill_type === 'food';
   const hasTracking = () => !bookings.length || ('checked_in_at' in bookings[0]);
   // all times are stored in UTC and shown in IST
   const dt = (v) => v ? new Date(v).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
@@ -93,17 +94,22 @@
 
   function renderStats() {
     const today = H.todayIST(), month = today.slice(0, 7);
-    const act = bookings.filter(active);
+    const act = bookings.filter((b) => active(b) && !isFoodB(b));   // room bills only; food is counted separately below
+    const foodAct = bookings.filter((b) => active(b) && isFoodB(b));
     const ins = act.filter((b) => b.check_in === today).length;
     const outs = act.filter((b) => b.check_out === today).length;
     const house = act.filter((b) => b.status === 'checked_in').length;
-    const pending = bookings.filter((b) => b.status === 'pending').length;
+    const pending = bookings.filter((b) => b.status === 'pending' && !isFoodB(b)).length;
+    const pendingFood = bookings.filter((b) => b.status === 'pending' && isFoodB(b)).length;
+    const foodMonth = foodAct.filter((b) => String(b.invoice_date).slice(0, 7) === month);
+    const foodBilled = foodMonth.reduce((a, b) => a + num(b.total), 0), foodRecv = foodMonth.reduce((a, b) => a + num(b.advance_paid), 0);
     const monthRev = act.filter((b) => String(b.invoice_date).slice(0, 7) === month).reduce((a, b) => a + num(b.total), 0);
     const collected = act.filter((b) => String(b.invoice_date).slice(0, 7) === month).reduce((a, b) => a + num(b.advance_paid), 0);
     const totalDue = act.reduce((a, b) => a + due(b), 0);
     $('#stats').innerHTML = [
       ['Check-ins today', ins], ['Check-outs today', outs], ['Guests in-house (bookings)', house],
       ['Pending confirmation', pending], ['This month — billed', inr0(monthRev), 1], ['This month — received', inr0(collected)], ['Total balance due', inr0(totalDue)],
+      ...(foodAct.length || pendingFood ? [['Pending food orders', pendingFood], ['Food — billed this month', inr0(foodBilled), 1], ['Food — received this month', inr0(foodRecv)]] : []),
     ].map(([k, v, acc]) => `<div class="stat ${acc ? 'accent' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   }
 
@@ -122,14 +128,19 @@
 
   function filtered() {
     const q = $('#fQ').value.trim().toLowerCase(), st = $('#fStatus').value, pay = $('#fPay').value, src = $('#fSrc').value;
-    const from = $('#fFrom').value, to = $('#fTo').value;
+    const from = $('#fFrom').value, to = $('#fTo').value, typ = $('#fType').value;
     return bookings.filter((b) =>
+      (!typ || (isFoodB(b) ? 'food' : 'stay') === typ) &&
       (!q || [b.guest_name, b.guest_phone, b.invoice_no, b.guest_email, b.room_label].join(' ').toLowerCase().includes(q)) &&
       (!st || b.status === st) && (!pay || b.payment_status === pay) && (!src || b.source === src) &&
-      (!from || (b.check_in && b.check_in >= from)) && (!to || (b.check_in && b.check_in <= to)));
+      (!from || (b.check_in ? b.check_in >= from : b.invoice_date >= from)) && (!to || (b.check_in ? b.check_in <= to : b.invoice_date <= to)));
   }
 
   function primaryAction(b) {
+    if (isFoodB(b)) {
+      const f = { pending: ['confirm', 'Confirm', 'btn-primary'], confirmed: ['checkout', 'Mark served', 'btn-primary'], checked_out: ['reopen_food', 'Undo served', 'btn-light'], cancelled: ['reopen', 'Reopen', 'btn-light'] }[b.status];
+      return f ? `<button class="btn ${f[2]} btn-xs" data-act="${f[0]}">${f[1]}</button>` : '';
+    }
     const m = {
       pending: ['confirm', 'Confirm', 'btn-primary'],
       confirmed: ['checkin', 'Check-in', 'btn-primary'],
@@ -145,21 +156,21 @@
     $('#countLine').textContent = `${list.length} of ${bookings.length} bookings`;
     $('#rows').innerHTML = list.map((b) => `
       <tr data-id="${b.id}">
-        <td><b>${esc(b.invoice_no)}</b><br><span class="badge b-${b.source}">${b.source}</span><br><small>${H.fmtDate(b.invoice_date)}</small></td>
+        <td><b>${esc(b.invoice_no)}</b><br><span class="badge b-${b.source}">${b.source}</span>${isFoodB(b) ? ' <span class="badge" style="background:#fdf0e1;color:#b54708">🍽 food</span>' : ''}<br><small>${H.fmtDate(b.invoice_date)}</small></td>
         <td><b>${esc(b.guest_name)}</b><br><small>${esc(b.guest_phone)}</small></td>
-        <td>${esc(b.room_label || '—')}<br><small>${num(b.num_rooms)} room · ${num(b.num_guests)} guest${b.extra_mattress ? ' · ' + b.extra_mattress + ' mattress' : ''}</small></td>
-        <td>${b.check_in ? H.fmtDate(b.check_in) + '<br><small>→ ' + H.fmtDate(b.check_out) + ' (' + num(b.nights) + 'N)</small>' : '—'}</td>
+        <td>${isFoodB(b) ? `🍽 ${esc(b.order_type || 'Food order')}<br><small>${esc(b.room_numbers || '')}${(b.line_items || []).length ? ' · ' + (b.line_items || []).length + ' item' + ((b.line_items || []).length > 1 ? 's' : '') : ''}</small>` : `${esc(b.room_label || '—')}<br><small>${num(b.num_rooms)} room · ${num(b.num_guests)} guest${b.extra_mattress ? ' · ' + b.extra_mattress + ' mattress' : ''}</small>`}</td>
+        <td>${isFoodB(b) ? '—' : b.check_in ? H.fmtDate(b.check_in) + '<br><small>→ ' + H.fmtDate(b.check_out) + ' (' + num(b.nights) + 'N)</small>' : '—'}</td>
         <td class="r"><b>${inr(b.total)}</b></td>
         <td class="r">${due(b) > 0 ? '<b style="color:var(--bad)">' + inr(due(b)) + '</b>' : '<span style="color:var(--ok)">—</span>'}</td>
         <td><span class="badge b-${b.payment_status}">${b.payment_status}</span></td>
-        <td><select class="st-${b.status}" data-act="status">${Object.entries(Admin.statusLabel).map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`).join('')}</select>${stamps(b)}</td>
+        <td><select class="st-${b.status}" data-act="status">${Object.entries(Admin.statusLabelOf(b)).map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`).join('')}</select>${stamps(b)}</td>
         <td><div class="row-actions">
           ${primaryAction(b)}
           <button class="btn btn-light btn-xs" data-act="view">Invoice</button>
           <a class="btn btn-light btn-xs" href="editor.html?id=${b.id}">Edit</a>
           ${due(b) > 0 && b.status !== 'cancelled' ? '<button class="btn btn-light btn-xs" data-act="paid">Mark paid</button>' : ''}
           ${b.guest_phone ? `<a class="btn btn-wa btn-xs" target="_blank" rel="noopener" href="${Admin.waToGuest(b, settings)}">WhatsApp</a>` : ''}
-          ${b.guest_email ? '<button class="btn btn-light btn-xs" data-act="email" title="Resend booking email to the guest">✉ Resend mail</button>' : ''}
+          ${b.guest_email && !isFoodB(b) ? '<button class="btn btn-light btn-xs" data-act="email" title="Resend booking email to the guest">✉ Resend mail</button>' : ''}
           ${b.status !== 'cancelled' && b.status !== 'checked_out' ? '<button class="btn btn-danger btn-xs" data-act="cancel">Cancel</button>' : ''}
           <button class="btn btn-danger btn-xs" data-act="delete" title="Delete permanently">Delete</button>
         </div></td>
@@ -181,8 +192,9 @@
     if (a === 'checkin') return changeStatus(b, 'checked_in');
     if (a === 'checkout') return changeStatus(b, 'checked_out');
     if (a === 'cancel') return changeStatus(b, 'cancelled');
-    if (a === 'reopen') return changeStatus(b, b.checked_in_at ? 'checked_in' : 'confirmed');
+    if (a === 'reopen') return changeStatus(b, (b.checked_in_at && !isFoodB(b)) ? 'checked_in' : 'confirmed');
     if (a === 'undo_out') return changeStatus(b, 'checked_in');
+    if (a === 'reopen_food') return changeStatus(b, 'confirmed');
     if (a === 'delete') return deleteBooking(b);
   });
   $('#rows').addEventListener('change', async (e) => {
@@ -264,7 +276,7 @@
   $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.add('hidden'); });
 
   $('#csvBtn').onclick = () => {
-    const cols = ['invoice_no', 'invoice_date', 'source', 'status', 'guest_name', 'guest_phone', 'guest_email', 'room_label', 'num_rooms', 'num_guests', 'extra_mattress', 'check_in', 'check_out', 'nights', 'subtotal', 'discount', 'coupon_code', 'gst_amount', 'total', 'advance_paid', 'payment_status', 'payment_mode', 'confirmed_at', 'checked_in_at', 'checked_out_at', 'cancelled_at', 'cancel_reason', 'paid_at'];
+    const cols = ['invoice_no', 'invoice_date', 'bill_type', 'order_type', 'source', 'status', 'guest_name', 'guest_phone', 'guest_email', 'room_label', 'num_rooms', 'num_guests', 'extra_mattress', 'check_in', 'check_out', 'nights', 'subtotal', 'discount', 'coupon_code', 'gst_amount', 'total', 'advance_paid', 'payment_status', 'payment_mode', 'confirmed_at', 'checked_in_at', 'checked_out_at', 'cancelled_at', 'cancel_reason', 'paid_at'];
     // guest-typed text starting with = + - @ would run as a formula in Excel — prefix it with an apostrophe
     const cell = (v) => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x) && isNaN(Number(x))) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
     const csv = [cols.join(',')].concat(filtered().map((b) => cols.map((c) => cell(/_at$/.test(c) ? dtFull(b[c]) : b[c])).join(','))).join('\n');
@@ -273,8 +285,8 @@
     a.download = `bookings_${H.todayIST()}.csv`; a.click();
   };
 
-  ['#fQ', '#fStatus', '#fPay', '#fSrc', '#fFrom', '#fTo'].forEach((s) => $(s).addEventListener('input', renderRows));
-  $('#fClear').onclick = () => { ['#fQ', '#fStatus', '#fPay', '#fSrc', '#fFrom', '#fTo'].forEach((s) => { $(s).value = ''; }); renderRows(); };
+  ['#fQ', '#fStatus', '#fPay', '#fSrc', '#fType', '#fFrom', '#fTo'].forEach((s) => $(s).addEventListener('input', renderRows));
+  $('#fClear').onclick = () => { ['#fQ', '#fStatus', '#fPay', '#fSrc', '#fType', '#fFrom', '#fTo'].forEach((s) => { $(s).value = ''; }); renderRows(); };
   $('#refreshBtn').onclick = () => { H.clearSettingsCache(); H.getSettings().then((s) => { settings = s; load(); }); };
 
 

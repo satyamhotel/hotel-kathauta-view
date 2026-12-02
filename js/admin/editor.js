@@ -1,8 +1,9 @@
 (async function () {
-  await Admin.guard('editor');
+  await Admin.guard(H.qs('type') === 'food' ? 'foodbill' : 'editor');
   const { $, $$, esc, inr, num, round2 } = H;
   const s = await H.getSettings();
   const editId = H.qs('id'), copyId = H.qs('copy');
+  let isFood = H.qs('type') === 'food';   // food bill = separate invoice series, no room / stay details
   let current = null;        // saved booking row (when editing)
   let items = [];
 
@@ -16,13 +17,30 @@
     (cats || []).map((c) => `<option value="${c.id}">${esc(c.name)} — ${esc(c.room_type)} (${H.inr0(c.price_per_night)}/night)</option>`).join('');
   const catOf = () => (cats || []).find((c) => c.id === +$('#category_id').value) || null;
 
+  const autoNo = () => isFood ? (s.food_invoice_prefix || 'HKV/FOOD/') + (s.next_food_invoice_no || 1) : (s.invoice_prefix || '') + (s.next_invoice_no || '');
+  // ---------- food bill / stay bill layout ----------
+  function applyMode() {
+    $('#stayBlock').classList.toggle('hidden', isFood);
+    $('#foodBlock').classList.toggle('hidden', !isFood);
+    $('#autoItems').classList.toggle('hidden', isFood);
+    $('#guest_name').required = !isFood;
+    $('#guest_name').placeholder = isFood ? 'Optional (blank = Walk-in Customer)' : '';
+    $('#status').innerHTML = isFood
+      ? Object.entries(Admin.statusLabelFood).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')
+      : Object.entries(Admin.statusLabel).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    if (!editId && !copyId) $('#pageTitle').textContent = isFood ? 'New Food Bill' : 'New Offline Booking';
+    $('#invoice_no').placeholder = 'Auto: ' + autoNo();
+  }
+
   // ---------- load ----------
   function fill(b) {
     TEXT.forEach((k) => { if ($('#' + k)) $('#' + k).value = b[k] ?? ''; });
     NUMS.forEach((k) => { if ($('#' + k)) $('#' + k).value = b[k] ?? 0; });
     $('#category_id').value = b.category_id || '';
     $('#gst_on').checked = num(b.gst_percent) > 0;
-    if (!num(b.gst_percent)) $('#gst_percent').value = s.gst_percent || 5;
+    if (!num(b.gst_percent)) $('#gst_percent').value = (isFood ? s.food_gst_percent : s.gst_percent) || 5;
+    $('#order_type').value = b.order_type || 'Dine-in';
+    $('#food_table').value = isFood ? (b.room_numbers || '') : '';
     const hasCustomTerms = b.terms != null && String(b.terms).trim() !== '';
     $('#use_default_terms').checked = !hasCustomTerms;
     $('#terms').value = hasCustomTerms ? b.terms : (s.terms || '');
@@ -32,6 +50,8 @@
   if (editId || copyId) {
     const { data, error } = await sb.from('bookings').select('*').eq('id', editId || copyId).single();
     if (error) { H.toast('Booking not found', 'err'); return; }
+    isFood = data.bill_type === 'food';
+    applyMode();
     fill(data);
     if (editId) {
       current = data;
@@ -42,14 +62,15 @@
       $('#pageTitle').textContent = 'New booking (copy of ' + data.invoice_no + ')';
     }
   } else {
+    applyMode();
     fill({
-      invoice_date: H.todayIST(), source: 'offline', status: 'confirmed', check_in_time: s.check_in_time, check_out_time: s.check_out_time,
-      num_rooms: 1, num_guests: 1, extra_mattress: 0, nights: 0, discount: 0, advance_paid: 0, payment_status: 'unpaid',
-      gst_percent: s.gst_enabled ? s.gst_percent : 0, line_items: [],
+      invoice_date: H.todayIST(), source: 'offline', status: isFood ? 'checked_out' : 'confirmed', check_in_time: isFood ? '' : s.check_in_time, check_out_time: isFood ? '' : s.check_out_time,
+      num_rooms: isFood ? 0 : 1, num_guests: isFood ? 0 : 1, extra_mattress: 0, nights: 0, discount: 0, advance_paid: 0, payment_status: 'unpaid',
+      gst_percent: isFood ? (s.food_gst_enabled ? s.food_gst_percent : 0) : (s.gst_enabled ? s.gst_percent : 0), line_items: [],
     });
     items = [{ description: '', rate: 0, qty: 1 }];
   }
-  $('#invoice_no').placeholder = 'Auto: ' + (s.invoice_prefix || '') + (s.next_invoice_no || '');
+  $('#invoice_no').placeholder = 'Auto: ' + autoNo();
 
   // ---------- items ----------
   function renderItems() {
@@ -84,6 +105,40 @@
   }
   $('#autoItems').onclick = autoItems;
 
+  // ---------- add dishes from the food menu (offline rates) ----------
+  let menuGroups = [];
+  const mpRender = () => {
+    const q = $('#mpQ').value.trim().toLowerCase(), cat = $('#mpCat').value;
+    $('#mpList').innerHTML = menuGroups.filter((g) => !cat || g.name === cat).map((g) => {
+      const list = g.items.filter((it) => !q || (it.name + ' ' + g.name).toLowerCase().includes(q));
+      return list.length ? `<div class="mp-cat">${g.icon} ${esc(g.name)}</div>` + list.map((it) =>
+        `<button type="button" class="mp-item" data-n="${esc(it.name)}" data-p="${it.price}"><span>${esc(it.name)}</span><b>${H.inr0(it.price)}</b></button>`).join('') : '';
+    }).join('') || '<div class="muted" style="padding:8px">No dishes found.</div>';
+  };
+  $('#menuBtn').onclick = async () => {
+    const box = $('#menuPicker');
+    box.classList.toggle('hidden');
+    if (box.classList.contains('hidden') || menuGroups.length) return;
+    menuGroups = await Menu.load();
+    $('#mpCat').innerHTML = '<option value="">All categories</option>' + menuGroups.map((g) => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('');
+    mpRender();
+  };
+  $('#mpQ').addEventListener('input', mpRender);
+  $('#mpCat').addEventListener('change', mpRender);
+  $('#mpList').addEventListener('click', (e) => {
+    const b = e.target.closest('.mp-item'); if (!b) return;
+    const name = b.dataset.n, price = +b.dataset.p;
+    const same = items.find((it) => it.description === name && num(it.rate) === price);
+    if (same) same.qty = num(same.qty) + 1;
+    else {
+      const blank = items.findIndex((it) => !it.description.trim() && !num(it.rate));
+      const row = { description: name, rate: price, qty: 1 };
+      if (blank >= 0) items[blank] = row; else items.push(row);
+    }
+    renderItems(); refresh(true);
+    H.toast('Added ' + name);
+  });
+
   // ---------- calc & preview ----------
   function totals() {
     const sub = round2(items.reduce((a, it) => a + num(it.rate) * num(it.qty), 0));
@@ -106,6 +161,12 @@
       description: it.description.trim(), rate: round2(it.rate), qty: num(it.qty), amount: round2(num(it.rate) * num(it.qty)) }));
     b.subtotal = t.sub; b.discount = t.disc; b.gst_percent = t.gstp; b.gst_amount = t.gst; b.total = t.total;
     b.advance_paid = round2(num($('#advance_paid').value));
+    if (isFood) {   // separate food bill: no room / stay details (these keys are only sent for food, so the stay bills keep working on an older database)
+      b.bill_type = 'food'; b.order_type = $('#order_type').value;
+      b.room_numbers = $('#food_table').value.trim();
+      b.num_rooms = 0; b.num_guests = 0; b.extra_mattress = 0; b.nights = 0; b.category_id = null; b.room_label = '';
+      b.check_in = null; b.check_out = null; b.check_in_time = ''; b.check_out_time = '';
+    }
     b.terms = $('#use_default_terms').checked ? null : $('#terms').value;
     return b;
   }
@@ -173,6 +234,7 @@
   // ---------- save ----------
   async function save() {
     const b = collect();
+    if (isFood && !b.guest_name) b.guest_name = 'Walk-in Customer';
     if (!b.guest_name) { H.toast('Guest name is required', 'err'); $('#guest_name').focus(); return null; }
     if (b.check_in && b.check_out && b.check_out <= b.check_in) { H.toast('Check-out must be after check-in', 'err'); return null; }
     if (!b.line_items.length && !confirm('No charges added. Save anyway?')) return null;
@@ -182,7 +244,8 @@
     const { data, error } = await q.select().single();
     $('#saveBtn').disabled = false;
     if (error) {
-      H.toast(/duplicate key|unique/i.test(error.message) ? 'This invoice number is already used' : H.errMsg(error), 'err');
+      H.toast(/duplicate key|unique/i.test(error.message) ? 'This invoice number is already used'
+        : isFood && /bill_type|order_type|column/i.test(error.message) ? 'Food billing is not set up yet: run supabase/food-menu.sql once in Supabase SQL Editor.' : H.errMsg(error), 'err');
       return null;
     }
     current = data;

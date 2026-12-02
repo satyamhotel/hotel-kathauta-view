@@ -250,3 +250,35 @@ section { padding: 80px 0; }
 .star-pick button:hover { transform: scale(1.15); }
 .center { text-align: center; grid-column: 1 / -1; }
 @media (max-width: 640px) { .rev-form .grid-2 { grid-template-columns: 1fr; } .rev-top { justify-content: center; text-align: center; } .rev-score { justify-content: center; } }
+
+/* ---------- food menu ---------- */
+.menu-grid { columns: 3 300px; column-gap: 18px; }
+.menu-card { break-inside: avoid; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px; box-shadow: var(--shadow); }
+.menu-card h3 { font-size: 19px; color: var(--maroon); margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--gold-l); }
+.menu-card ul { list-style: none; margin: 0; padding: 0; }
+.menu-card li { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; font-size: 14px; }
+.menu-card .mi-name { flex: 0 1 auto; }
+.menu-card .mi-name small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.menu-card .mi-dots { flex: 1; border-bottom: 1.5px dotted #cbbfb0; transform: translateY(-3px); min-width: 12px; }
+.menu-card li b { color: var(--maroon); white-space: nowrap; }
+
+/* food order page */
+.food-search { display: flex; gap: 10px; margin-bottom: 12px; }
+.food-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+.food-tab { flex: 0 0 auto; border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font: 500 13px 'Poppins', sans-serif; cursor: pointer; color: var(--ink); }
+.food-tab.active { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.food-cat h3 { font-size: 18px; color: var(--maroon); margin: 18px 0 6px; }
+.food-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.food-item .fi-name { flex: 1; font-size: 14.5px; }
+.food-item .fi-name small { display: block; font-size: 12px; color: var(--muted); }
+.food-item .fi-price { font-weight: 600; color: var(--maroon); min-width: 54px; text-align: right; }
+.qty { display: inline-flex; align-items: center; border: 1.5px solid var(--maroon); border-radius: 999px; overflow: hidden; }
+.qty button { background: none; border: 0; width: 30px; height: 30px; font-size: 18px; color: var(--maroon); cursor: pointer; line-height: 1; }
+.qty button:hover { background: var(--maroon-l); }
+.qty span { min-width: 24px; text-align: center; font-weight: 600; font-size: 14px; }
+.add-btn { border: 1.5px solid var(--maroon); background: #fff; color: var(--maroon); border-radius: 999px; padding: 5px 16px; font: 600 13px 'Poppins', sans-serif; cursor: pointer; }
+.add-btn:hover { background: var(--maroon-l); }
+.type-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.type-opt { border: 2px solid var(--line); border-radius: 10px; padding: 9px 6px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 500; }
+.type-opt.active { border-color: var(--maroon); background: var(--maroon-l); color: var(--maroon); }
+@media (max-width: 640px) { .type-opts { grid-template-columns: 1fr; } }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Food Online | Hotel Kathauta View, Gomti Nagar Lucknow</title>
+  <meta name="description" content="Order veg food from Hotel Kathauta View, Gomti Nagar, Lucknow: thali, paneer, rice, roti, breakfast and snacks. Room service, dine-in or takeaway. Separate food bill.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://hotel-kathauta-view.pages.dev/food">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><span class="brand-mark">K</span><span class="brand-name"><span data-s="hotel_name">Hotel Kathauta View</span><small>Gomti Nagar · Lucknow</small></span></a>
+      <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <nav class="nav-links">
+        <a href="index.html#rooms">Rooms</a><a href="index.html#menu">Menu</a><a href="index.html#contact">Contact</a>
+        <a class="btn btn-wa waLink" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-hero"><div class="container"><div class="eyebrow">Restaurant</div><h1>Order food from Hotel Kathauta View</h1><p class="page-hero-sub">Pick your dishes, choose room service, dine-in or takeaway, and get a separate food bill instantly. Staying with us? Choose room service and enter your room number.</p></div></div>
+
+  <main class="container booking-layout">
+    <div>
+      <div class="panel">
+        <h2><span class="step-num">1</span>Choose your food</h2>
+        <div class="food-search"><input id="fSearch" type="search" placeholder="Search dishes (e.g. paneer, thali, paratha)" autocomplete="off"></div>
+        <div class="food-tabs" id="fTabs"></div>
+        <div id="fList"><div class="loader">Loading menu…</div></div>
+      </div>
+
+      <form class="panel" id="foodForm" style="margin-top:20px" novalidate>
+        <h2><span class="step-num">2</span>Your details</h2>
+        <label>Order type</label>
+        <div class="type-opts" id="typeOpts">
+          <div class="type-opt active" data-v="room">🛎️ Room service</div>
+          <div class="type-opt" data-v="dinein">🍽️ Dine-in</div>
+          <div class="type-opt" data-v="takeaway">🛍️ Takeaway</div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="name">Your name *</label><input id="name" autocomplete="name" required></div>
+          <div class="field"><label for="phone">Mobile number (WhatsApp) *</label><input id="phone" type="tel" autocomplete="tel" placeholder="10-digit mobile" required></div>
+        </div>
+        <div class="field" id="roomWrap"><label for="room" id="roomLbl">Room number *</label><input id="room" placeholder="e.g. 102"></div>
+        <div class="field"><label for="notes">Cooking instructions (optional)</label><textarea id="notes" placeholder="Less spicy, no onion-garlic, serve at 8 pm…"></textarea></div>
+        <div id="formError" class="error-box hidden"></div>
+      </form>
+    </div>
+
+    <aside class="panel summary">
+      <h2>Your order</h2>
+      <div id="cart"><p class="muted">No items yet. Tap <b>Add</b> on any dish.</p></div>
+      <button class="btn btn-primary btn-block" id="orderBtn" style="margin-top:16px" form="foodForm" type="submit">Place Order</button>
+      <button class="btn btn-wa btn-block" id="waBtn" style="margin-top:10px" type="button">💬 Order on WhatsApp instead</button>
+      <div class="notice">🧾 <b>Separate food bill.</b> Your food bill is generated instantly and is separate from any room invoice. Pay by cash / UPI at the hotel or on delivery.</div>
+    </aside>
+  </main>
+
+  <footer class="site-footer"><div class="container"><div class="foot-bottom" style="border:0;margin:0;padding:0"><span>© <span id="yr"></span> <span data-s="hotel_name">Hotel Kathauta View</span></span><a href="index.html">Back to home</a></div></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/food.js"></script>
+</body>
+</html>

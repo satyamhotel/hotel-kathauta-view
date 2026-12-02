@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Menu | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar"><h1>Food Menu</h1><div class="inline"><a class="btn btn-light btn-sm" href="editor.html?type=food">+ New Food Bill</a><a class="btn btn-light btn-sm" href="../food.html" target="_blank">View order page</a></div></div>
+
+      <div class="card hidden" id="setupBox" style="border-color:var(--warn)"><b>One-time setup needed:</b> run <code>supabase/food-menu.sql</code> in Supabase → SQL Editor. It creates the menu table with your whole menu card, the separate food invoice numbers and online food orders.</div>
+
+      <div class="card">
+        <h2>Add a dish</h2>
+        <div class="grid-3">
+          <div class="field"><label>Category</label><input id="nCat" list="catList" placeholder="e.g. Paneer"><datalist id="catList"></datalist></div>
+          <div class="field"><label>Dish name</label><input id="nName"></div>
+          <div class="field"><label>Price (₹)</label><input id="nPrice" type="number" min="0" step="1"></div>
+        </div>
+        <div class="field"><label>Note (optional, shown under the dish)</label><input id="nNote"></div>
+        <button class="btn btn-primary btn-sm" id="addBtn">+ Add to menu</button>
+      </div>
+
+      <div class="card">
+        <div class="topbar" style="margin-bottom:8px"><h2 style="margin:0">All dishes</h2><input id="mQ" placeholder="Search…" style="max-width:220px"></div>
+        <p class="muted" style="font-size:12.5px;margin:0 0 10px">Change a name or price, then press <b>Save</b> on that row. Untick <b>Active</b> to hide a dish from the website, online orders and the billing list (it is not deleted). Dishes with price 0 are never shown to guests.</p>
+        <div id="menuBox"><div class="loader">Loading…</div></div>
+      </div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/admin/admin.js"></script>
+  <script src="../js/menu-data.js"></script>
+  <script src="../js/admin/menu.js"></script>
+</body>
+</html>

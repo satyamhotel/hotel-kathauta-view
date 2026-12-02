@@ -136,3 +136,10 @@ table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ev-cancelled, .ev-deleted { background: #fde8e7; color: var(--bad); }
 .ev-confirmed, .ev-created, .ev-reopened { background: #e6efff; color: #175cd3; }
 .ev-payment_partial, .ev-pending { background: #fff3dc; color: var(--warn); }
+.menu-edit input { padding: 7px 9px; font-size: 13px; } .menu-edit tr.inactive { opacity: .55; }
+.menu-picker { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-top: 10px; background: #fffdf8; }
+.mp-list { max-height: 300px; overflow-y: auto; margin-top: 8px; }
+.mp-cat { font: 600 12px 'Poppins'; color: var(--maroon); text-transform: uppercase; letter-spacing: 1px; padding: 8px 4px 2px; }
+.mp-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin: 3px 0; cursor: pointer; font: 13px 'Poppins', sans-serif; color: var(--ink); }
+.mp-item:hover { background: var(--maroon-l); border-color: var(--maroon); }
+.mp-item b { color: var(--maroon); white-space: nowrap; }

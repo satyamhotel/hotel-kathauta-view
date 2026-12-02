@@ -32,6 +32,15 @@ Full-stack hotel reservation website — **100% free hosting**:
 
 Invoice numbering: `HKV/2026-27/110` se shuru (109 already ho chuka hai). Online aur offline dono ek hi series me chalte hain.
 
+## Food menu, online food orders and separate food bills
+
+- **Website:** the restaurant menu is on the home page (`#menu`) and guests can order at `food.html` (room service, dine-in or takeaway). Every order creates a **separate food bill** with its own numbers (`HKV/FOOD/2026-27/1, 2, 3 ...`). Prices are checked on the server.
+- **Admin → Food Menu:** change prices, add / hide / delete dishes. Dishes with price 0 are never shown to guests (Poha has no clear price on the printed card: set it here and tick Active).
+- **Admin → New Food Bill:** offline food bill (walk-in or room). Use **Add from food menu** to fill the menu rates. The same **Add from food menu** button also works on room bookings, so food can be added to a room invoice if you prefer one bill.
+- **Dashboard:** Bill type filter (Room / Food), food orders are marked and counted separately.
+- **One-time setup:** run `supabase/food-menu.sql` once in Supabase SQL Editor (safe to run again). Without it the website still shows the menu, but online ordering and food bills stay off.
+- Menu card photo: `assets/menu.jpg` (shown with "View Menu Card").
+
 ---
 
 ## Folder structure
