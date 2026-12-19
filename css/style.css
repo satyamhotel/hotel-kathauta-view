@@ -284,7 +284,7 @@ section { padding: 80px 0; }
 @media (max-width: 640px) { .type-opts { grid-template-columns: 1fr; } }
 
 /* ===== landing-page + sub-page additions ===== */
-.nav-links { gap: 20px; }
+@media (min-width: 1021px) { .nav-links { gap: 20px; } }
 .nav-links a.active:not(.btn) { color: var(--maroon); font-weight: 600; }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 .btn-light { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
@@ -309,9 +309,9 @@ section { padding: 80px 0; }
 .cta-band h2 { color: #fff; font-size: clamp(26px, 4vw, 36px); }
 .cta-band p { opacity: .9; margin: 0 auto 6px; max-width: 580px; }
 .cta-band .hero-cta { justify-content: center; }
-.page-hero { background: linear-gradient(120deg, rgba(58,12,20,.95), rgba(122,31,43,.88)), #3a0c14; color: #fff; padding: 44px 0 40px; }
-.page-hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 8px 0 10px; max-width: 820px; }
-.page-hero p { max-width: 680px; opacity: .9; margin: 0; font-size: 16px; }
+.sub-hero { background: linear-gradient(120deg, rgba(58,12,20,.95), rgba(122,31,43,.88)), #3a0c14; color: #fff; padding: 44px 0 40px; }
+.sub-hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 8px 0 10px; max-width: 820px; }
+.sub-hero p { max-width: 680px; opacity: .9; margin: 0; font-size: 16px; }
 .crumbs { font-size: 13px; opacity: .85; }
 .crumbs a { color: var(--gold-l); }
 .sub section { padding: 56px 0; }
@@ -337,3 +337,14 @@ section { padding: 80px 0; }
   .hero-cta .btn { flex: 1 1 auto; }
 }
 @media (max-width: 480px) { .foot-cols { grid-template-columns: 1fr; } }
+
+/* collapse the menu earlier, now that there are 7 links */
+@media (max-width: 1020px) {
+  .nav-toggle { display: block; }
+  .nav-links { position: absolute; top: 70px; left: 0; right: 0; background: var(--cream); flex-direction: column; align-items: flex-start; padding: 16px; gap: 14px; border-bottom: 1px solid var(--line); display: none; }
+  .nav-links.open { display: flex; }
+}
+/* grid children may shrink, so the scrolling food tabs no longer widen the page */
+.booking-layout > *, .contact-grid > *, .about-grid > * { min-width: 0; }
+.food-tabs { max-width: 100%; }
+.sub-hero + section, .sub-hero + .cta-band { margin-top: 0; }
