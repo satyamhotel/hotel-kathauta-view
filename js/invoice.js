@@ -12,30 +12,24 @@
     const items = Array.isArray(b.line_items) ? b.line_items : [];
     const sub = num(b.subtotal), disc = num(b.discount), gst = num(b.gst_amount), gstp = num(b.gst_percent);
     const total = num(b.total), adv = num(b.advance_paid), due = Math.max(total - adv, 0);
-    const FOOD_TERMS = 'Food once served cannot be returned or refunded.\nPrices are as per the hotel menu card. Please check the bill before paying.\nFor any complaint about food or service, please tell the hotel staff immediately.';
-    const terms = (b.terms != null && String(b.terms).trim() !== '' ? b.terms : (b.bill_type === 'food' ? FOOD_TERMS : s.terms || ''))
+    const terms = (b.terms != null && String(b.terms).trim() !== '' ? b.terms : s.terms || '')
       .split('\n').map((t) => t.trim()).filter(Boolean);
     const isTax = gst > 0;
-    const isFood = b.bill_type === 'food';
     const payLabel = { unpaid: 'UNPAID', partial: 'PARTIALLY PAID', paid: 'PAID' }[b.payment_status] || 'UNPAID';
     const cancelled = b.status === 'cancelled';
     const qr = (s.upi_id && due > 0 && !cancelled) ? qrSvg(H.upiLink(s, b, due)) : '';
 
     const stayRows = [];
-    if (isFood) {
-      if (b.order_type) stayRows.push(['Order Type', `<strong>${esc(b.order_type)}</strong>`]);
-      if (b.room_numbers) stayRows.push([/room service/i.test(b.order_type || '') ? 'Room No.' : 'Room / Table', esc(b.room_numbers)]);
-    }
-    if (!isFood && b.check_in) stayRows.push(['Check-in', `<strong>${fmtDate(b.check_in)}${b.check_in_time ? ', ' + esc(b.check_in_time) : ''}</strong>`]);
-    if (!isFood && b.check_out) stayRows.push(['Check-out', `<strong>${fmtDate(b.check_out)}${b.check_out_time ? ', ' + esc(b.check_out_time) : ''}</strong>`]);
-    if (!isFood && num(b.nights) > 0) stayRows.push(['Duration', `${num(b.nights)} Night${num(b.nights) > 1 ? 's' : ''}`]);
+    if (b.check_in) stayRows.push(['Check-in', `<strong>${fmtDate(b.check_in)}${b.check_in_time ? ', ' + esc(b.check_in_time) : ''}</strong>`]);
+    if (b.check_out) stayRows.push(['Check-out', `<strong>${fmtDate(b.check_out)}${b.check_out_time ? ', ' + esc(b.check_out_time) : ''}</strong>`]);
+    if (num(b.nights) > 0) stayRows.push(['Duration', `${num(b.nights)} Night${num(b.nights) > 1 ? 's' : ''}`]);
     const roomBits = [];
     if (b.room_label) roomBits.push(esc(b.room_label));
     if (num(b.num_rooms) > 0) roomBits.push(`${num(b.num_rooms)} Room${num(b.num_rooms) > 1 ? 's' : ''}`);
     if (num(b.extra_mattress) > 0) roomBits.push(`${num(b.extra_mattress)} Extra Mattress`);
-    if (!isFood && roomBits.length) stayRows.push(['Rooms', roomBits.join(' · ')]);
-    if (!isFood && b.room_numbers) stayRows.push(['Room No.', esc(b.room_numbers)]);
-    if (!isFood && num(b.num_guests) > 0) stayRows.push(['Guests', String(num(b.num_guests))]);
+    if (roomBits.length) stayRows.push(['Rooms', roomBits.join(' · ')]);
+    if (b.room_numbers) stayRows.push(['Room No.', esc(b.room_numbers)]);
+    if (num(b.num_guests) > 0) stayRows.push(['Guests', String(num(b.num_guests))]);
 
     return `
 <div class="inv${cancelled ? ' inv-cancelled' : ''}">
@@ -48,7 +42,7 @@
       ${s.gstin ? '<br>GSTIN: <strong>' + esc(s.gstin) + '</strong>' : ''}</p>
     </div>
     <div class="inv-title">
-      <h2>${isFood ? (isTax ? 'FOOD TAX INVOICE' : 'FOOD BILL') : (isTax ? 'TAX INVOICE' : 'INVOICE')}</h2>
+      <h2>${isTax ? 'TAX INVOICE' : 'INVOICE'}</h2>
       <table>
         <tr><td>Invoice No.</td><td>${esc(b.invoice_no || '—')}</td></tr>
         <tr><td>Invoice Date</td><td>${fmtDate(b.invoice_date)}</td></tr>
@@ -68,13 +62,13 @@
       ${b.guest_gstin ? '<br>GSTIN: ' + esc(b.guest_gstin) : ''}</p>
     </div>
     ${stayRows.length ? `<div class="inv-box">
-      <h3>${isFood ? 'Order Details' : 'Stay Details'}</h3>
+      <h3>Stay Details</h3>
       <table>${stayRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
     </div>` : ''}
   </div>
 
   <table class="inv-items">
-    <thead><tr><th style="width:8%">S.No.</th><th>${isFood ? 'Item' : 'Description'}</th><th class="r" style="width:17%">Rate</th><th class="c" style="width:11%">${isFood ? 'Qty' : 'Days / Qty'}</th><th class="r" style="width:18%">Amount (₹)</th></tr></thead>
+    <thead><tr><th style="width:8%">S.No.</th><th>Description</th><th class="r" style="width:17%">Rate</th><th class="c" style="width:11%">Days / Qty</th><th class="r" style="width:18%">Amount (₹)</th></tr></thead>
     <tbody>
     ${items.map((it, i) => `<tr>
       <td>${i + 1}</td>
@@ -110,7 +104,7 @@
   ${terms.length ? `<div class="inv-terms"><h3>Terms &amp; Conditions</h3><ol>${terms.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
 
   <div class="inv-sign">
-    <div class="inv-thanks">${isFood ? 'Thank you! Hope you enjoyed your meal. Visit again.' : 'Thank you for choosing ' + esc(s.hotel_name) + '!'}</div>
+    <div class="inv-thanks">Thank you for choosing ${esc(s.hotel_name)}!</div>
     <div class="inv-sig">
       <strong>For ${esc(s.hotel_name)}</strong>
       <div class="inv-sigbox">
