@@ -1,22 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://hotel-kathauta-view.pages.dev/</loc>
-    <lastmod>2026-11-30</lastmod>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/hotel-front.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/gallery/reception.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/gallery/corridor.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/gallery/landing.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/gallery/stairs.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/gallery/bathroom.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/rooms/family-deluxe-3.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/rooms/deluxe-1.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/rooms/family-deluxe-1.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/rooms/super-deluxe-1.jpg</image:loc></image:image>
-    <image:image><image:loc>https://hotel-kathauta-view.pages.dev/assets/rooms/premium-suite-1.jpg</image:loc></image:image>
+    <loc>https://hotelkathautaview.com/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/hotel-front.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/gallery/reception.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/gallery/corridor.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/gallery/landing.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/gallery/stairs.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/gallery/bathroom.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/rooms/family-deluxe-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/rooms/deluxe-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/rooms/family-deluxe-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/rooms/super-deluxe-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://hotelkathautaview.com/assets/rooms/premium-suite-1.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://hotel-kathauta-view.pages.dev/booking</loc>
-    <lastmod>2026-11-30</lastmod>
+    <loc>https://hotelkathautaview.com/booking</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/food</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/rooms</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/gallery</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/location</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/about</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/faq</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://hotelkathautaview.com/contact</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
 </urlset>

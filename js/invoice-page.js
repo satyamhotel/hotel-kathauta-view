@@ -14,17 +14,22 @@
   $('#invoiceBox').innerHTML = Invoice.render(b, s);
 
   const due = Math.max(num(b.total) - num(b.advance_paid), 0);
+  const isFood = b.bill_type === 'food';
   const link = location.href.replace(/&new=1$/, '');
-  const waText = `Hello ${s.hotel_name},\nI have booked a room.\nInvoice No: ${b.invoice_no}\nName: ${b.guest_name}\n` +
+  const waText = isFood
+    ? `Hello ${s.hotel_name},\nI have placed a food order.\nBill No: ${b.invoice_no}\nName: ${b.guest_name}\n${b.order_type || ''}${b.room_numbers ? ' - ' + b.room_numbers : ''}\nAmount: ${inr(due)}\nBill: ${link}`
+    : `Hello ${s.hotel_name},\nI have booked a room.\nInvoice No: ${b.invoice_no}\nName: ${b.guest_name}\n` +
     (b.check_in ? `Stay: ${H.fmtDate(b.check_in)} to ${H.fmtDate(b.check_out)}\n` : '') +
     `Amount due: ${inr(due)}\nPlease share payment details to confirm my booking.\nInvoice: ${link}`;
   const isNew = H.qs('new') === '1';
-  const statusText = { pending: 'Pending confirmation', confirmed: 'Confirmed', checked_in: 'Checked in', checked_out: 'Checked out', cancelled: 'Cancelled' }[b.status] || b.status;
+  const statusText = (isFood ? { pending: 'Order received', confirmed: 'Confirmed', checked_in: 'Preparing', checked_out: 'Served', cancelled: 'Cancelled' }
+    : { pending: 'Pending confirmation', confirmed: 'Confirmed', checked_in: 'Checked in', checked_out: 'Checked out', cancelled: 'Cancelled' })[b.status] || b.status;
 
   top.innerHTML = `
-    ${isNew ? '<div class="tick">✓</div><h2 style="color:var(--maroon)">Booking received!</h2>' : `<h2 style="color:var(--maroon)">Invoice ${esc(b.invoice_no)}</h2>`}
+    ${isNew ? `<div class="tick">✓</div><h2 style="color:var(--maroon)">${isFood ? 'Food order received!' : 'Booking received!'}</h2>` : `<h2 style="color:var(--maroon)">${isFood ? 'Food bill' : 'Invoice'} ${esc(b.invoice_no)}</h2>`}
     <p class="muted" style="margin:0">Invoice <b>${esc(b.invoice_no)}</b> · Status: <b>${esc(statusText)}</b> · Balance due: <b>${inr(due)}</b></p>
-    ${isNew && due > 0 ? `<div class="notice" style="text-align:left">${s.upi_id
+    ${isNew && isFood ? `<div class="notice" style="text-align:left">Your order has been sent to our kitchen. ${s.upi_id ? 'You can pay by <b>UPI</b> (scan the QR on the bill) or ' : 'You can pay '}by <b>cash</b> when the food is served. <b>Save this page link</b> — it is your food bill.</div>` : ''}
+    ${isNew && !isFood && due > 0 ? `<div class="notice" style="text-align:left">${s.upi_id
       ? 'To confirm your booking, <b>scan the UPI QR</b> on the invoice (or tap Pay via UPI on your phone), then send the payment screenshot on <b>WhatsApp</b>.'
       : 'To confirm your booking, tap <b>Pay via WhatsApp</b> and send us a message. We will share payment details and confirm your room.'} <b>Save this page link</b> — it is your invoice.</div>` : ''}
     <div class="inv-actions">
@@ -36,7 +41,7 @@
     </div>`;
 
   // cancellation: only within 24 hours of booking, and only by contacting the hotel
-  if (b.status !== 'cancelled' && b.status !== 'checked_in' && b.status !== 'checked_out' && b.created_at) {
+  if (!isFood && b.status !== 'cancelled' && b.status !== 'checked_in' && b.status !== 'checked_out' && b.created_at) {
     const cw = H.cancelWindow(b.created_at);
     const cancelMsg = `Hello ${s.hotel_name},\nI want to cancel my booking.\nInvoice No: ${b.invoice_no}\nName: ${b.guest_name}`;
     const left = cw.hoursLeft >= 1 ? `about ${Math.floor(cw.hoursLeft)} hour${Math.floor(cw.hoursLeft) > 1 ? 's' : ''}` : 'less than an hour';

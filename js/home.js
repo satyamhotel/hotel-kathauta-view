@@ -1,8 +1,10 @@
 (async function () {
+  window.__homeJs = true;
   const s = await applySiteSettings();
 
   // search widget defaults
   const ci = H.$('#sCi'), co = H.$('#sCo');
+  if (ci && co) {
   const today = H.todayIST();
   ci.min = today; ci.value = today;
   co.min = H.addDays(today, 1); co.value = H.addDays(today, 1);
@@ -14,6 +16,7 @@
     e.preventDefault();
     location.href = `booking.html?ci=${ci.value}&co=${co.value}&g=${H.$('#sG').value}`;
   });
+  }
 
   // coupon banner (only if a coupon is active in Settings)
   const promo = H.$('#promo');
@@ -24,6 +27,7 @@
 
   // rooms
   const grid = H.$('#roomsGrid');
+  if (!grid) return;
   // The four room cards in index.html are plain HTML (for search engines and slow connections).
   // If the database is not connected or fails, they stay on screen; otherwise live rooms replace them.
   if (!H.configured) return;

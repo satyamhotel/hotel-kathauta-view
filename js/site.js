@@ -97,6 +97,7 @@ window.applySiteSettings = async function () {
   const s = await H.getSettings();
   H.$$('[data-s]').forEach((el) => { const v = s[el.dataset.s]; if (v) el.textContent = v; });
   const tel = H.$('#telLink'); if (tel) tel.href = 'tel:' + H.digits(s.phone);
+  H.$$('.telLink').forEach((a) => { a.href = 'tel:' + H.digits(s.phone); });
   const mail = H.$('#mailLink'); if (mail) mail.href = 'mailto:' + s.email;
   H.$$('.waLink').forEach((a) => { a.href = H.waLink(s.whatsapp_number, `Hello ${s.hotel_name}, I want to enquire about a room booking.`); });
   const yr = H.$('#yr'); if (yr) yr.textContent = new Date().getFullYear();

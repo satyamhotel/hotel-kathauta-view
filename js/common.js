@@ -145,6 +145,7 @@
     phone: '099199 03898', email: 'hotelkathautav@gmail.com', whatsapp_number: '919919903898',
     gstin: '', gst_enabled: false, gst_percent: 5, upi_id: '', invoice_prefix: 'HKV/2026-27/',
     check_in_time: '12:00 PM', check_out_time: '11:00 AM', extra_mattress_price: 500, coupon_code: 'HKV10', coupon_percent: 10, coupon_enabled: true, map_embed_url: '',
+    food_invoice_prefix: 'HKV/FOOD/2026-27/', next_food_invoice_no: 1, food_gst_enabled: false, food_gst_percent: 5,
     terms: 'Check-in time is 12:00 PM and check-out time is 11:00 AM.\nA valid government photo ID is required for every guest at check-in.\nLate check-out is subject to availability and may be chargeable.\nAny damage to hotel property will be charged to the guest.\nCancellation is allowed only within 24 hours of booking. To cancel, contact the hotel on WhatsApp or call. After 24 hours the booking cannot be cancelled.',
   };
 

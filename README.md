@@ -32,6 +32,15 @@ Full-stack hotel reservation website — **100% free hosting**:
 
 Invoice numbering: `HKV/2026-27/110` se shuru (109 already ho chuka hai). Online aur offline dono ek hi series me chalte hain.
 
+## Food menu, online food orders and separate food bills
+
+- **Website:** the restaurant menu is on the home page (`#menu`) and guests can order at `food.html` (room service, dine-in or takeaway). Every order creates a **separate food bill** with its own numbers (`HKV/FOOD/2026-27/1, 2, 3 ...`). Prices are checked on the server.
+- **Admin → Food Menu:** change prices, add / hide / delete dishes. Dishes with price 0 are never shown to guests (Poha has no clear price on the printed card: set it here and tick Active).
+- **Admin → New Food Bill:** offline food bill (walk-in or room). Use **Add from food menu** to fill the menu rates. The same **Add from food menu** button also works on room bookings, so food can be added to a room invoice if you prefer one bill.
+- **Dashboard:** Bill type filter (Room / Food), food orders are marked and counted separately.
+- **One-time setup:** run `supabase/food-menu.sql` once in Supabase SQL Editor (safe to run again). Without it the website still shows the menu, but online ordering and food bills stay off.
+- Menu card photo: `assets/menu.jpg` (shown with "View Menu Card").
+
 ---
 
 ## Folder structure
@@ -213,7 +222,7 @@ File edit karo → VS Code Source Control → message likho → **Commit** → *
 - GST: default **OFF** (aapke pehle invoice jaisa). Settings me ON kar sakte ho — invoice par CGST + SGST alag dikhega aur title "TAX INVOICE" ho jayega.
 - Price server (database) par calculate hota hai, guest browser se price change nahi kar sakta.
 - Same mobile number se 1 ghante me max 5 online booking (spam protection).
-- Custom domain (jaise `hotelkathautaview.com`) baad me GitHub Pages settings me jod sakte ho (domain ka kharcha alag).
+- Custom domain `hotelkathautaview.com` Cloudflare Pages ke Custom domains me juda hai.
 
 ## Problem aaye to
 | Problem | Solution |
@@ -274,7 +283,7 @@ Ab ek booking par sirf **1 email** jaati hai: guest ko (aur Cc me hotel ko). Gue
 
 - `sitemap.xml` (sirf public pages: home + booking) aur `robots.txt` project ke root me hain. Admin (`/admin/`) aur invoice search me nahi aate.
 - Live hone ke baad Google Search Console me `sitemap.xml` submit karo.
-- Custom domain lagao to `index.html`, `booking.html`, `sitemap.xml`, `robots.txt` me `https://hotel-kathauta-view.pages.dev` ko naye domain se replace karo (VS Code: Ctrl+Shift+H).
+- Site ka main domain ab `https://hotelkathautaview.com` hai (canonical, sitemap, robots.txt, og tags sab isi par set hain).
 - Home page par rooms ke 4 cards plain HTML me hain (search engines ke liye). Website khulne par Supabase ke live rooms/prices unki jagah le lete hain.
 - `404.html`: galat URL par asli 404 page dikhata hai.
 - `google56dbe795bf72e762.html`: Google Search Console verification file. Isko delete mat karna, warna verification hat jayegi. `index.html` ke head me bhi ek verification meta tag hai.
@@ -286,3 +295,8 @@ Ab ek booking par sirf **1 email** jaati hai: guest ko (aur Cc me hotel ko). Gue
 
 ## Map location
 The map and all direction buttons use the Google Maps place https://maps.app.goo.gl/tr2cNC5DU7bEVAUG7 (see `js/site.js`). If Admin → Settings → "Google Maps embed URL" is filled, it overrides the map — keep it empty to use this place.
+
+
+## Website pages (SEO sub-pages)
+
+`/` (landing page), `/rooms`, `/food`, `/gallery`, `/location`, `/about`, `/faq`, `/contact`, `/booking`. Sub-pages share the header/footer and `css/style.css`; `js/page.js` loads hotel settings on them. All are listed in `sitemap.xml`. `_headers` sets caching and basic security headers on Cloudflare Pages.

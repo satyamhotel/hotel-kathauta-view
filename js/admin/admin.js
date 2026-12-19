@@ -21,6 +21,8 @@ window.Admin = {
     const links = [
       ['index.html', 'dashboard', '📊', 'Dashboard & Bookings'],
       ['editor.html', 'editor', '🧾', 'New Offline Booking'],
+      ['editor.html?type=food', 'foodbill', '🍽️', 'New Food Bill'],
+      ['menu.html', 'menu', '📋', 'Food Menu'],
       ['rooms.html', 'rooms', '🛏️', 'Rooms & Prices'],
       ['reviews.html', 'reviews', '⭐', 'Guest Reviews'],
       ['settings.html', 'settings', '⚙️', 'Settings'],
@@ -39,6 +41,9 @@ window.Admin = {
     }
   },
 
+  // food bills use their own wording (no check-in)
+  statusLabelFood: { pending: 'Order received', confirmed: 'Confirmed', checked_out: 'Served', cancelled: 'Cancelled' },
+  statusLabelOf(b) { return (b && b.bill_type === 'food') ? this.statusLabelFood : this.statusLabel; },
   statusLabel: { pending: 'Pending', confirmed: 'Confirmed', checked_in: 'Checked in', checked_out: 'Checked out', cancelled: 'Cancelled' },
 
   invoiceLink(b) {
