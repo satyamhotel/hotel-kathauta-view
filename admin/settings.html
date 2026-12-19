@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/style.css?v=20261219a">
+  <link rel="stylesheet" href="../css/admin.css?v=20261219a">
 </head>
 <body class="admin">
   <div class="mobile-top" id="mobileTop"></div>
@@ -16,8 +16,12 @@
     <aside class="sidebar" id="sidebar"></aside>
     <main class="main">
       <div class="topbar"><h1>Settings</h1></div>
+      <div class="set-tabs" role="tablist">
+        <button type="button" class="set-tab active" data-t="tMain" role="tab">Hotel &amp; billing</button>
+        <button type="button" class="set-tab" data-t="tSocial" role="tab">Social links</button>
+      </div>
       <form id="sf" style="max-width:860px">
-        <div class="card">
+        <div class="card" id="tMain">
           <h3>Hotel details (shown on website &amp; invoice)</h3>
           <div class="grid-2">
             <div class="field"><label>Hotel name</label><input name="hotel_name" required></div>
@@ -67,15 +71,34 @@
           </div>
           <p class="muted" style="font-size:12.5px;margin-top:-6px">Guests type this code on the booking page and get this % off the room + mattress charges. Untick "active" to stop the offer.</p>
           <div class="field"><label>Default terms &amp; conditions (one per line)</label><textarea name="terms" rows="6"></textarea></div>
-          <button class="btn btn-primary" type="submit">Save settings</button>
         </div>
+        <div class="card hidden" id="tSocial">
+          <h3>Social links (shown in the website footer &amp; contact page)</h3>
+          <div id="socialFields">
+            <div class="grid-2">
+              <div class="field"><label>Facebook page</label><input name="social_facebook" placeholder="https://facebook.com/yourpage"></div>
+              <div class="field"><label>Instagram</label><input name="social_instagram" placeholder="https://instagram.com/yourhotel"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>YouTube channel</label><input name="social_youtube" placeholder="https://youtube.com/@yourchannel"></div>
+              <div class="field"><label>X (Twitter)</label><input name="social_x" placeholder="https://x.com/yourhotel"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Telegram</label><input name="social_telegram" placeholder="https://t.me/yourhotel"></div>
+              <div class="field"><label>LinkedIn</label><input name="social_linkedin" placeholder="https://linkedin.com/company/yourhotel"></div>
+            </div>
+            <div class="field"><label>Google Business / reviews link</label><input name="social_google" placeholder="https://g.page/r/... or your Google Maps link"></div>
+            <p class="muted" style="font-size:12.5px;margin-top:-6px">Paste the full link. Leave a box empty to hide that icon. Icons appear on the website after you press <b>Save settings</b>.</p>
+          </div>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-primary" type="submit">Save settings</button></div>
       </form>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-  <script src="../js/config.js"></script>
-  <script src="../js/common.js"></script>
-  <script src="../js/admin/admin.js"></script>
+  <script src="../js/config.js?v=20261219a"></script>
+  <script src="../js/common.js?v=20261219a"></script>
+  <script src="../js/admin/admin.js?v=20261219a"></script>
   <script>
   (async () => {
     await Admin.guard('settings');
@@ -84,14 +107,26 @@
     if (error) return H.toast(H.errMsg(error), 'err');
     // food fields exist only after supabase/food-menu.sql has been run; hide them (and skip saving) until then
     if (!('food_invoice_prefix' in s)) { H.$('#foodSettings').innerHTML = '<p class="muted" style="font-size:12.5px">Food billing settings appear here after you run <b>supabase/food-menu.sql</b> once in Supabase.</p>'; }
+    // social columns exist only after supabase/social-links.sql has been run
+    if (!('social_facebook' in s)) { H.$('#socialFields').innerHTML = '<p class="muted" style="font-size:13px">To use social links, run <b>supabase/social-links.sql</b> once in Supabase → SQL Editor, then reload this page.</p>'; }
+    H.$$('.set-tab').forEach((b) => b.addEventListener('click', () => {
+      H.$$('.set-tab').forEach((x) => x.classList.toggle('active', x === b));
+      ['tMain', 'tSocial'].forEach((id) => H.$('#' + id).classList.toggle('hidden', id !== b.dataset.t));
+    }));
     Array.from(f.elements).forEach((el) => { if (!el.name) return; if (el.type === 'checkbox') el.checked = !!s[el.name]; else el.value = s[el.name] ?? ''; });
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const row = {};
       Array.from(f.elements).forEach((el) => {
-        if (!el.name) return;
+        if (!el.name || !(el.name in s)) return;
         row[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? 0 : +el.value) : el.value.trim();
       });
+      for (const k of Object.keys(row)) {
+        if (!k.startsWith('social_') || !row[k]) continue;
+        let u = row[k]; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !x.hostname.includes('.')) throw 0; row[k] = x.href; }
+        catch (e) { return H.toast('Please enter a valid link for ' + k.replace('social_', ''), 'err'); }
+      }
       row.whatsapp_number = H.digits(row.whatsapp_number);
       row.coupon_code = String(row.coupon_code || '').toUpperCase().replace(/\s+/g, '');
       if (row.coupon_percent < 0 || row.coupon_percent > 100) return H.toast('Discount % must be between 0 and 100', 'err');

@@ -300,3 +300,7 @@ The map and all direction buttons use the Google Maps place https://maps.app.goo
 ## Website pages (SEO sub-pages)
 
 `/` (landing page), `/rooms`, `/food`, `/gallery`, `/location`, `/about`, `/faq`, `/contact`, `/booking`. Sub-pages share the header/footer and `css/style.css`; `js/page.js` loads hotel settings on them. All are listed in `sitemap.xml`. `_headers` sets caching and basic security headers on Cloudflare Pages.
+
+## Social links
+
+Run `supabase/social-links.sql` once in Supabase → SQL Editor. Then Admin → Settings → **Social links** tab: paste your Facebook / Instagram / YouTube / X / Telegram / LinkedIn / Google links and press Save. Icons appear in the website footer and on the Contact page; empty boxes are hidden.

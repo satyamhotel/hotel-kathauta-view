@@ -92,6 +92,24 @@ function buildMapTools(s) {
     if (await copy(`${name}, ${addr}`)) H.toast('Address copied — paste it in the app', 'ok');
   });
 }
+/* Social icons (links come from Admin > Settings > Social links) */
+const SOCIALS = [
+  ['social_facebook', 'Facebook', '<path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5v4h3v7h4v-7h3l1-4h-4V7.5c0-.3.2-.5.5-.5H15z"/>'],
+  ['social_instagram', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'],
+  ['social_youtube', 'YouTube', '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>'],
+  ['social_x', 'X (Twitter)', '<path d="M4 4l16 16M20 4L4 20"/>'],
+  ['social_telegram', 'Telegram', '<path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/><path d="M9 13l12-9"/>'],
+  ['social_linkedin', 'LinkedIn', '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13a3 3 0 0 1 6 0v4"/>'],
+  ['social_google', 'Google reviews', '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>'],
+];
+function renderSocial(s) {
+  const links = SOCIALS.map(([k, n, svg]) => {
+    const u = String(s[k] || '').trim();
+    return /^https?:\/\//i.test(u) ? `<a href="${H.esc(u)}" target="_blank" rel="noopener me" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></a>` : '';
+  }).join('');
+  H.$$('[data-social]').forEach((el) => { el.innerHTML = links; });
+  H.$$('[data-social-item]').forEach((el) => el.classList.toggle('hidden', !links));
+}
 window.applySiteSettings = async function () {
   H.notConfiguredBanner();
   const s = await H.getSettings();
@@ -100,6 +118,7 @@ window.applySiteSettings = async function () {
   H.$$('.telLink').forEach((a) => { a.href = 'tel:' + H.digits(s.phone); });
   const mail = H.$('#mailLink'); if (mail) mail.href = 'mailto:' + s.email;
   H.$$('.waLink').forEach((a) => { a.href = H.waLink(s.whatsapp_number, `Hello ${s.hotel_name}, I want to enquire about a room booking.`); });
+  renderSocial(s);
   const yr = H.$('#yr'); if (yr) yr.textContent = new Date().getFullYear();
   const map = H.$('#mapBox');
   if (map) {

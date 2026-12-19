@@ -143,3 +143,8 @@ table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
 .mp-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin: 3px 0; cursor: pointer; font: 13px 'Poppins', sans-serif; color: var(--ink); }
 .mp-item:hover { background: var(--maroon-l); border-color: var(--maroon); }
 .mp-item b { color: var(--maroon); white-space: nowrap; }
+
+/* settings tabs */
+.set-tabs { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+.set-tab { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 18px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; color: var(--ink); }
+.set-tab.active { background: var(--maroon); border-color: var(--maroon); color: #fff; }
