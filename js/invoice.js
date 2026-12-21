@@ -149,6 +149,14 @@
   }
 
   async function downloadPdf(el, b) {
+    if (!window.html2pdf) {
+      await new Promise((done) => {
+        const js = document.createElement('script');
+        js.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        js.onload = js.onerror = done;
+        document.head.appendChild(js);
+      });
+    }
     if (!window.html2pdf) { window.print(); return; }
     const sheet = el.querySelector('.inv') || el;
     await waitForImages(sheet);

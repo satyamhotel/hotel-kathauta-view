@@ -49,36 +49,46 @@ function buildMapTools(s) {
     }
   };
 
-  // apps that accept a destination in the link
+  const P = H.platform;
+  window.HOTEL_PLACE_NAME = HOTEL_PLACE;
+  const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${enc(HOTEL_PLACE)}`;
+  // apps that accept a destination in the link (Uber and Ola links are unchanged)
   const direct = [
-    ['Google Maps', '🗺️', `https://www.google.com/maps/dir/?api=1&destination=${enc(HOTEL_PLACE)}`],
+    ['Google Maps', '🗺️', gmaps],
     isIOS ? ['Apple Maps', '🧭', `https://maps.apple.com/?daddr=${enc(HOTEL_PLACE)}&q=${enc(name)}`] : null,
-    ['Waze', '🚙', `https://waze.com/ul?q=${enc(HOTEL_PLACE)}&navigate=yes`],
     ['Uber', '🚕', `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(name)}&dropoff%5Bformatted_address%5D=${enc(addr)}&dropoff%5Blatitude%5D=${HOTEL_LAT}&dropoff%5Blongitude%5D=${HOTEL_LNG}`],
     ['Ola', '🚖', `https://olawebcdn.com/assets/ola-universal-link.html?drop_lat=${HOTEL_LAT}&drop_lng=${HOTEL_LNG}&dsw=yes&utm_source=hotel_website`],
   ].filter(Boolean);
-  // apps without a public "destination" link: we copy the address, then open the app (paste it there)
-  const viaCopy = [
-    ['Rapido', '🏍️', 'https://www.rapido.bike/'],
-    ['Porter', '🚚', 'https://porter.in/'],
-    ['Zomato', '🍽️', 'https://www.zomato.com/'],
-    ['Swiggy', '🛵', 'https://www.swiggy.com/'],
-    ['Blinkit', '🛒', 'https://blinkit.com/'],
-    ['Zepto', '⚡', 'https://www.zeptonow.com/'],
+  // apps without a public "destination" link: copy the address, then open the app
+  // [name, icon, Android package, Android link "scheme|path", iPhone App Store id, iPhone app link]
+  const APPS = [
+    ['inDrive', '🚗', 'sinet.startup.inDriver', 'https|indrive.com/', '780125801'],
+    ['Bharat Taxi', '🚕', 'in.mobility.bharatTaxi', 'https|bharattaxiapp.com/', '6755764004'],
+    ['Rapido', '🏍️', 'com.rapido.passenger', 'https|www.rapido.bike/', '1198464606'],
+    ['Porter', '🚚', 'com.theporter.android.customerapp', 'https|porter.in/', '1109398410'],
+    ['Zomato', '🍽️', 'com.application.zomato', 'zomato|', '434613896', 'zomato://'],
+    ['Swiggy', '🛵', 'in.swiggy.android', 'swiggy|', '989540920', 'swiggy://'],
+    ['Blinkit', '🛒', 'com.grofers.customerapp', 'https|blinkit.com/', '960335206'],
+    ['Zepto', '⚡', 'com.zeptoconsumerapp', 'https|www.zeptonow.com/', '1575323645'],
   ];
+  const viaCopy = APPS.map(([n, ic, pkg, link, iosId, iosScheme]) => {
+    const [scheme, path] = link.split('|');
+    const href = P.ios ? `https://apps.apple.com/in/app/id${iosId}` : P.intent(path, scheme, pkg);
+    return [n, ic, href, true, P.ios ? iosScheme : ''];
+  });
 
-  const tile = (n, ic, href, copyFirst) => `<a class="app-tile" href="${H.esc(href)}" target="_blank" rel="noopener"${copyFirst ? ' data-copy="1"' : ''}><span class="ic">${ic}</span><span>${n}</span></a>`;
+  const tile = (n, ic, href, sameTab, scheme, copyFirst) => `<a class="app-tile" href="${H.esc(href)}"${sameTab || copyFirst ? '' : ' target="_blank" rel="noopener"'}${scheme ? ` data-scheme="${scheme}"` : ''}${copyFirst ? ' data-copy="1"' : ''}><span class="ic">${ic}</span><span>${n}</span></a>`;
   box.innerHTML = `
     <div class="map-actions">
       <button type="button" class="btn btn-primary btn-sm" id="shareLoc">📤 Share location</button>
       <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(shareText)}">WhatsApp</a>
       <button type="button" class="btn btn-outline btn-sm" id="copyLoc">📋 Copy address</button>
-      <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${direct[0][2]}">➡ Get directions</a>
+      <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${gmaps}">➡ Get directions</a>
       <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${HOTEL_MAP_SHORT}">📍 Open in Google Maps</a>
     </div>
     ${isMobile ? `<div class="app-open"><b>Open in your app</b>
-      <div class="app-grid">${direct.map((d) => tile(d[0], d[1], d[2], false)).join('')}${viaCopy.map((d) => tile(d[0], d[1], d[2], true)).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:8px 0 0">For Rapido, Porter, Zomato, Swiggy, Blinkit and Zepto the hotel address is copied — just paste it as your drop / delivery address in the app.</p></div>` : ''}`;
+      <div class="app-grid">${direct.map((d) => tile(d[0], d[1], d[2], d[3])).join('')}${viaCopy.map((d) => tile(d[0], d[1], d[2], false, d[4], true)).join('')}</div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">For inDrive, Bharat Taxi, Rapido, Porter, Zomato, Swiggy, Blinkit and Zepto the hotel address is copied. Paste it as your drop or delivery address. If a store page appears, tap Open.</p></div>` : ''}`;
 
   H.$('#shareLoc').onclick = async () => {
     if (navigator.share) {

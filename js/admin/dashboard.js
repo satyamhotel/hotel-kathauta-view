@@ -113,15 +113,18 @@
     ].map(([k, v, acc]) => `<div class="stat ${acc ? 'accent' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   }
 
-  function renderOcc() {
-    const today = H.todayIST();
-    const days = Array.from({ length: 14 }, (_, i) => H.addDays(today, i));
-    const act = bookings.filter((b) => active(b) && b.category_id && b.check_in && b.check_out);
+  async function renderOcc() {
+    // asks the database, so rooms marked in Booking Status are counted too
+    const days = Array.from({ length: 14 }, (_, i) => H.addDays(H.todayIST(), i));
+    let { data: occ, error } = await sb.rpc('get_occupancy', { p_from: days[0], p_days: days.length });
+    if (error) { // room-status.sql not run yet: ask day by day
+      const res = await Promise.all(days.map((d) => sb.rpc('get_availability', { p_check_in: d, p_check_out: H.addDays(d, 1) })));
+      occ = res.flatMap((r, i) => (r.data || []).map((x) => ({ ...x, day: days[i] })));
+    }
     const head = '<tr><th>Category</th>' + days.map((d) => `<th>${H.fmtDate(d).slice(0, 6)}</th>`).join('') + '</tr>';
     const body = cats.filter((c) => c.active).map((c) => '<tr><td>' + esc(c.name) + '</td>' + days.map((d) => {
-      const n = act.filter((b) => b.category_id === c.id && b.check_in <= d && b.check_out > d).reduce((a, b) => a + num(b.num_rooms), 0);
-      const cls = n >= c.total_rooms ? 'o2' : n > 0 ? 'o1' : 'o0';
-      return `<td class="${cls}">${n}/${c.total_rooms}</td>`;
+      const n = num((occ.find((x) => x.day === d && x.category_id === c.id) || {}).booked);
+      return `<td class="${n >= c.total_rooms ? 'o2' : n > 0 ? 'o1' : 'o0'}">${n}/${c.total_rooms}</td>`;
     }).join('') + '</tr>').join('');
     $('#occBox').innerHTML = `<table class="occ">${head}${body}</table>`;
   }

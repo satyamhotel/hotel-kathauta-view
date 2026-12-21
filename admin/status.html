@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking Status | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261221b">
+  <link rel="stylesheet" href="../css/admin.css?v=20261221b">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar"><h1>Booking Status</h1><button class="btn btn-light btn-sm" id="refresh">↻ Refresh</button></div>
+      <div class="card hidden" id="setupNote" style="border-color:var(--warn)"><b>One-time setup:</b> run <code>supabase/room-status.sql</code> in Supabase → SQL Editor, then refresh.</div>
+      <div class="card">
+        <div class="filters">
+          <div><label for="from">From date</label><input type="date" id="from"></div>
+          <div><label for="nights">Nights</label><input type="number" id="nights" min="1" max="60" value="1"></div>
+          <div><label for="src">Booked through</label><select id="src"><option>Walk-in / Phone</option><option>Booking.com</option><option>MakeMyTrip</option><option>Goibibo</option><option>Agoda</option><option>OYO</option><option>Other</option></select></div>
+        </div>
+        <p class="muted" id="hint">Tap a free room to mark it full. Tap a full room to free it. The website updates from this.</p>
+        <div id="floors"><div class="loader">Loading…</div></div>
+      </div>
+      <div class="card" id="waitBox"></div>
+      <details class="card" id="setup"><summary><b>Room setup</b> (which number is which room type)</summary><div id="setupRows"></div><button class="btn btn-primary btn-sm" id="saveSetup">Save setup</button></details>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js?v=20261221b"></script>
+  <script src="../js/common.js?v=20261221b"></script>
+  <script src="../js/admin/admin.js?v=20261221b"></script>
+  <script src="../js/admin/status.js?v=20261221b"></script>
+</body>
+</html>

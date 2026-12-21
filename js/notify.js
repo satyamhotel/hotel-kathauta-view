@@ -14,7 +14,7 @@ window.Notify = (function () {
   // info: { invoice_no, token, guest_name, guest_phone, guest_email, room, check_in, check_out, nights, rooms, guests, mattress, total, requests }
   async function bookingEmails(info, s) {
     if (!enabled()) return;
-    const link = new URL('invoice.html?t=' + info.token, location.href).href;
+    const link = new URL('invoice?t=' + info.token, location.href).href;
     const details =
       `Invoice No: ${info.invoice_no}\n` +
       `Guest: ${info.guest_name}\nPhone: ${info.guest_phone}${info.guest_email ? '\nEmail: ' + info.guest_email : ''}\n` +
@@ -51,7 +51,7 @@ window.Notify = (function () {
   async function resend(b, s) {
     if (!enabled()) throw new Error('Email is not set up. Fill EMAILJS keys in js/config.js.');
     if (!b.guest_email) throw new Error('This booking has no guest email.');
-    const link = new URL('../invoice.html?t=' + b.token, location.href).href;
+    const link = new URL('../invoice?t=' + b.token, location.href).href;
     const num = (v) => H.num(v);
     const due = Math.max(num(b.total) - num(b.advance_paid), 0);
     const confirmed = b.status === 'confirmed' || b.status === 'checked_in' || b.status === 'checked_out';

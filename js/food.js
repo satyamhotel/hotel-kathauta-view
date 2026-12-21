@@ -93,7 +93,7 @@
       const m = $('#formError'); m.textContent = H.errMsg(error); m.classList.remove('hidden'); m.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    location.href = `invoice.html?t=${encodeURIComponent(data.token)}&new=1`;
+    location.href = `invoice?t=${encodeURIComponent(data.token)}&new=1`;
   });
 
   $('#waBtn').addEventListener('click', () => {

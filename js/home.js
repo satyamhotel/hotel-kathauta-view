@@ -14,7 +14,7 @@
   });
   H.$('#searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    location.href = `booking.html?ci=${ci.value}&co=${co.value}&g=${H.$('#sG').value}`;
+    location.href = `/booking?ci=${ci.value}&co=${co.value}&g=${H.$('#sG').value}`;
   });
   }
 
@@ -49,10 +49,25 @@
         <div class="chips">${(c.amenities || []).map((a) => `<span class="chip">${H.esc(a)}</span>`).join('')}</div>
         <div class="room-foot">
           <div class="price">${H.inr0(c.price_per_night)} <small>/ night</small></div>
-          <a class="btn btn-primary" href="booking.html?cat=${encodeURIComponent(c.slug)}" aria-label="Book ${H.esc(c.name)} room">Book Now</a>
+          <a class="btn btn-primary" href="/booking?cat=${encodeURIComponent(c.slug)}" aria-label="Book ${H.esc(c.name)} room">Book Now</a>
         </div>
       </div>
     </article>`; }).join('') || '<div class="loader">No rooms listed yet.</div>';
+
+  // live "sold out today" label on the room cards
+  const showToday = async () => {
+    const today = H.todayIST();
+    const { data: av } = await sb.rpc('get_availability', { p_check_in: today, p_check_out: H.addDays(today, 1) });
+    if (!av) return;
+    H.$$('.room-card', grid).forEach((card, i) => {
+      const r = av.find((x) => x.category_id === data[i].id); if (!r) return;
+      let tag = card.querySelector('.today-tag');
+      if (!tag) { tag = document.createElement('div'); tag.className = 'room-meta today-tag'; card.querySelector('h3').after(tag); }
+      tag.textContent = r.available > 0 ? `🟢 ${r.available} available today` : '🔴 Sold out today';
+    });
+  };
+  showToday();
+  setInterval(() => { if (!document.hidden) showToday(); }, 60000);
 
   // photo slider arrows + counter
   grid.addEventListener('click', (e) => {

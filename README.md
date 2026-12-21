@@ -304,3 +304,12 @@ The map and all direction buttons use the Google Maps place https://maps.app.goo
 ## Social links
 
 Run `supabase/social-links.sql` once in Supabase → SQL Editor. Then Admin → Settings → **Social links** tab: paste your Facebook / Instagram / YouTube / X / Telegram / LinkedIn / Google links and press Save. Icons appear in the website footer and on the Contact page; empty boxes are hidden.
+
+
+## Booking Status (Admin -> Booking Status)
+1. **Ek baar** Supabase -> SQL Editor me `supabase/room-status.sql` run karo.
+2. Tab kholo -> **Room setup** me har room number ka type chuno (2 room wale suite ke liye "Sold with") -> Save.
+3. Date + nights chuno, room block tap karo = **Full**, dobara tap = **Free**. Website par availability isi se update hoti hai.
+4. Website wali booking ko **Give room** se number do (double count nahi hoga).
+
+Map buttons: Waze hata diya; inDrive aur Bharat Taxi add kiye. Phone par links app me khulte hain.

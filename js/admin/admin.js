@@ -20,13 +20,14 @@ window.Admin = {
   renderShell(active, email) {
     const links = [
       ['index.html', 'dashboard', '📊', 'Dashboard & Bookings'],
+      ['status.html', 'status', '🚪', 'Booking Status'],
       ['editor.html', 'editor', '🧾', 'New Offline Booking'],
       ['editor.html?type=food', 'foodbill', '🍽️', 'New Food Bill'],
       ['menu.html', 'menu', '📋', 'Food Menu'],
       ['rooms.html', 'rooms', '🛏️', 'Rooms & Prices'],
       ['reviews.html', 'reviews', '⭐', 'Guest Reviews'],
       ['settings.html', 'settings', '⚙️', 'Settings'],
-      ['../index.html', 'site', '🌐', 'View Website'],
+      ['/', 'site', '🌐', 'View Website'],
     ];
     const side = document.getElementById('sidebar');
     side.innerHTML = `
@@ -47,7 +48,7 @@ window.Admin = {
   statusLabel: { pending: 'Pending', confirmed: 'Confirmed', checked_in: 'Checked in', checked_out: 'Checked out', cancelled: 'Cancelled' },
 
   invoiceLink(b) {
-    return new URL('../invoice.html?t=' + b.token, location.href).href;
+    return new URL('../invoice?t=' + b.token, location.href).href;
   },
 
   waToGuest(b, s) {

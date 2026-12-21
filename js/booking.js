@@ -164,8 +164,11 @@
         }, s);
       } catch (e) { console.warn('Email not sent', e); }
     }
-    location.href = `invoice.html?t=${encodeURIComponent(data.token)}&new=1`;
+    location.href = `invoice?t=${encodeURIComponent(data.token)}&new=1`;
   });
+
+  setInterval(() => { if (!document.hidden) loadAvailability(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAvailability(); });
 
   autoRooms();
   if (couponEl.value) applyCoupon(true);

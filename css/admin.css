@@ -148,3 +148,15 @@ table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
 .set-tabs { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
 .set-tab { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 18px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; color: var(--ink); }
 .set-tab.active { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+
+/* Booking Status room blocks */
+.floor{margin:14px 0}.floor h3{margin:0 0 8px;font-size:14px}
+.room-blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.rblock{min-height:104px;border:2px solid #15803d;border-radius:12px;background:#ecfdf3;color:#14532d;font:inherit;cursor:pointer;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
+.rblock b{font-size:24px}.rblock small{font-size:11.5px;line-height:1.3}
+.rblock.full{background:#b42318;border-color:#b42318;color:#fff}
+.rblock.booked{background:#1e40af;border-color:#1e40af;color:#fff}
+.rblock.part{background:#fff4e5;border-color:#b54708;color:#7a2e0e}
+.rblock.none{background:#f2f4f7;border-color:#98a2b3;color:#475467}
+.rblock:focus-visible{outline:3px solid #111;outline-offset:2px}.rblock:disabled{opacity:.5}
+.setup-row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.setup-row select{width:auto}

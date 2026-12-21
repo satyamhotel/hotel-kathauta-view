@@ -162,3 +162,54 @@
 
   window.H = H;
 })();
+
+/* Open links straight in the installed app on phones (desktop keeps normal web links) */
+(function () {
+  const ua = navigator.userAgent || '';
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  // Android intent: opens the app; fallback (optional) is used only if the app is missing, else Play Store
+  const intent = (path, scheme, pkg, fallback) => `intent://${path}#Intent;scheme=${scheme};package=${pkg};${fallback ? 'S.browser_fallback_url=' + encodeURIComponent(fallback) + ';' : ''}end`;
+  const SOCIAL = { 'instagram.com': 'com.instagram.android', 'facebook.com': 'com.facebook.katana', 'youtube.com': 'com.google.android.youtube', 'x.com': 'com.twitter.android', 'twitter.com': 'com.twitter.android', 't.me': 'org.telegram.messenger', 'linkedin.com': 'com.linkedin.android' };
+
+  // iPhone: try the app's own link, go to the fallback if nothing opened
+  const openIOS = (url, fallback) => {
+    const t = setTimeout(() => { if (!document.hidden) location.href = fallback; }, 2000);
+    const stop = () => clearTimeout(t);
+    window.addEventListener('pagehide', stop, { once: true });
+    document.addEventListener('visibilitychange', stop, { once: true });
+    location.href = url;
+  };
+
+  const route = (href) => {
+    let u; try { u = new URL(href, location.href); } catch (e) { return null; }
+    const host = u.hostname.replace(/^(www|m)\./, ''), path = u.host + u.pathname + u.search;
+    if (host === 'wa.me') {
+      const q = new URLSearchParams(), num = u.pathname.replace(/\D/g, '');
+      if (num) q.set('phone', num);
+      if (u.searchParams.get('text')) q.set('text', u.searchParams.get('text'));
+      return { url: 'whatsapp://send?' + q.toString().replace(/\+/g, '%20'), fallback: href };
+    }
+    const isMap = host === 'maps.app.goo.gl' || (host === 'google.com' && u.pathname.startsWith('/maps'));
+    if (isMap) {
+      if (android) return { url: intent(path, 'https', 'com.google.android.apps.maps', href) };
+      const dest = u.searchParams.get('destination');
+      const q = encodeURIComponent(dest || window.HOTEL_PLACE_NAME || 'Hotel Kathauta View, Lucknow');
+      return { url: dest ? `comgooglemaps://?daddr=${q}&directionsmode=driving` : `comgooglemaps://?q=${q}`, fallback: href };
+    }
+    if (host === 'maps.apple.com') return ios ? { url: 'maps://' + u.search } : null;
+    if (SOCIAL[host]) return { url: android ? intent(path, 'https', SOCIAL[host], href) : href };
+    return null;
+  };
+
+  document.addEventListener('click', (e) => {
+    if (!(android || ios) || e.defaultPrevented) return;
+    const a = e.target.closest('a[href]'); if (!a) return;
+    if (a.dataset.scheme) { e.preventDefault(); openIOS(a.dataset.scheme, a.href); return; }
+    const r = route(a.getAttribute('href')); if (!r) return;
+    e.preventDefault();
+    if (ios && r.fallback) openIOS(r.url, r.fallback); else location.href = r.url;
+  });
+
+  H.platform = { android, ios, intent };
+})();
