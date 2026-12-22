@@ -358,3 +358,7 @@ section { padding: 80px 0; }
 .contact-item .social-row a { color: var(--maroon); }
 .contact-item .social-row a:hover { background: var(--maroon); color: #fff; }
 .social-wrap { margin-top: 14px; }
+
+.dir-sheet{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.dir-panel{width:100%;max-width:480px;max-height:80vh;overflow:auto;background:#fff;color:#222;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.dir-panel .app-grid{margin:12px 0}

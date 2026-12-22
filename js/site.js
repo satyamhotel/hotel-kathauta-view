@@ -142,3 +142,18 @@ window.applySiteSettings = async function () {
   }
   return s;
 };
+
+/* "Get Direction": on phones show the app list (same tiles as under the map); elsewhere the link opens Google Maps */
+document.querySelectorAll('.dirBtn').forEach((btn) => btn.addEventListener('click', (e) => {
+  const grid = document.querySelector('#mapTools .app-grid');
+  if (!grid) return;
+  e.preventDefault();
+  const box = document.createElement('div');
+  box.className = 'dir-sheet';
+  box.innerHTML = `<div class="dir-panel" role="dialog" aria-label="Get directions"><b>Get directions with</b><div class="app-grid">${grid.innerHTML}</div><button type="button" class="btn btn-outline btn-block">Close</button></div>`;
+  box.addEventListener('click', (ev) => {
+    if (ev.target.closest('a[data-copy]') && navigator.clipboard) navigator.clipboard.writeText(HOTEL_PLACE).catch(() => {});
+    if (ev.target === box || ev.target.closest('button, a')) setTimeout(() => box.remove(), 100);
+  });
+  document.body.appendChild(box);
+}));
