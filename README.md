@@ -262,7 +262,7 @@ Ye tab hota hai jab SQL file PowerShell se bina `-Encoding UTF8` ke copy hui ho.
 ## Website map: Share location + app buttons
 
 - Map ke neeche: **Share location** (phone me share menu), **WhatsApp**, **Copy address**, **Get directions**.
-- Mobile par **Open in your app**: Google Maps, Apple Maps (iPhone), Waze, Uber, Ola (seedha hotel drop location ke saath), aur Rapido, Porter, Zomato, Swiggy, Blinkit, Zepto (address copy hota hai, app me paste karo - in apps ka public destination link nahi hota).
+- Mobile par **Open in your app**: Google Maps, Apple Maps (iPhone), Uber, Ola. Android par Rapido, inDrive, Bharat Taxi, Porter ko hotel location `geo:` link se bheji jaati hai (official nahi, phone par test karo), aur **Other apps** se phone ka app chooser khulta hai.
 
 
 ## Automatic email (EmailJS) - sahi setting

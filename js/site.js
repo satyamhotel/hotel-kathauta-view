@@ -59,23 +59,20 @@ function buildMapTools(s) {
     ['Uber', '🚕', `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(name)}&dropoff%5Bformatted_address%5D=${enc(addr)}&dropoff%5Blatitude%5D=${HOTEL_LAT}&dropoff%5Blongitude%5D=${HOTEL_LNG}`],
     ['Ola', '🚖', `https://olawebcdn.com/assets/ola-universal-link.html?drop_lat=${HOTEL_LAT}&drop_lng=${HOTEL_LNG}&dsw=yes&utm_source=hotel_website`],
   ].filter(Boolean);
-  // apps without a public "destination" link: copy the address, then open the app
-  // [name, icon, Android package, Android link "scheme|path", iPhone App Store id, iPhone app link]
-  const APPS = [
-    ['inDrive', '🚗', 'sinet.startup.inDriver', 'https|indrive.com/', '780125801'],
-    ['Bharat Taxi', '🚕', 'in.mobility.bharatTaxi', 'https|bharattaxiapp.com/', '6755764004'],
-    ['Rapido', '🏍️', 'com.rapido.passenger', 'https|www.rapido.bike/', '1198464606'],
-    ['Porter', '🚚', 'com.theporter.android.customerapp', 'https|porter.in/', '1109398410'],
-    ['Zomato', '🍽️', 'com.application.zomato', 'zomato|', '434613896', 'zomato://'],
-    ['Swiggy', '🛵', 'in.swiggy.android', 'swiggy|', '989540920', 'swiggy://'],
-    ['Blinkit', '🛒', 'com.grofers.customerapp', 'https|blinkit.com/', '960335206'],
-    ['Zepto', '⚡', 'com.zeptoconsumerapp', 'https|www.zeptonow.com/', '1575323645'],
+  // Android: send the hotel location (geo: link) straight to the app. Rapido's support is unofficial; the others are untested.
+  // If an app does not accept it, come back to this page (never the Play Store). iPhone has no such link for these apps.
+  const geo = `${ll}?q=${ll}(${enc(name)})`;
+  const back = (app) => `${location.origin}${location.pathname}?noapp=${enc(app)}`;
+  const geoApps = [
+    ['Rapido', '🏍️', 'com.rapido.passenger'],
+    ['inDrive', '🚗', 'sinet.startup.inDriver'],
+    ['Bharat Taxi', '🚕', 'in.mobility.bharatTaxi'],
+    ['Porter', '🚚', 'com.theporter.android.customerapp'],
   ];
-  const viaCopy = APPS.map(([n, ic, pkg, link, iosId, iosScheme]) => {
-    const [scheme, path] = link.split('|');
-    const href = P.ios ? `https://apps.apple.com/in/app/id${iosId}` : P.intent(path, scheme, pkg);
-    return [n, ic, href, true, P.ios ? iosScheme : ''];
-  });
+  const viaGeo = P.android ? geoApps.map(([n, ic, pkg]) =>
+    [n, ic, `intent:${geo}#Intent;scheme=geo;package=${pkg};S.browser_fallback_url=${enc(back(n))};end`]) : [];
+  // Phone's own app chooser: lists only installed apps that accept a location
+  const other = P.android ? [['Other apps', '📍', `geo:${geo}`]] : [];
 
   const tile = (n, ic, href, sameTab, scheme, copyFirst) => `<a class="app-tile" href="${H.esc(href)}"${sameTab || copyFirst ? '' : ' target="_blank" rel="noopener"'}${scheme ? ` data-scheme="${scheme}"` : ''}${copyFirst ? ' data-copy="1"' : ''}><span class="ic">${ic}</span><span>${n}</span></a>`;
   box.innerHTML = `
@@ -87,8 +84,14 @@ function buildMapTools(s) {
       <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${HOTEL_MAP_SHORT}">📍 Open in Google Maps</a>
     </div>
     ${isMobile ? `<div class="app-open"><b>Open in your app</b>
-      <div class="app-grid">${direct.map((d) => tile(d[0], d[1], d[2], d[3])).join('')}${viaCopy.map((d) => tile(d[0], d[1], d[2], false, d[4], true)).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:8px 0 0">For inDrive, Bharat Taxi, Rapido, Porter, Zomato, Swiggy, Blinkit and Zepto the hotel address is copied. Paste it as your drop or delivery address. If a store page appears, tap Open.</p></div>` : ''}`;
+      <div class="app-grid">${direct.map((d) => tile(d[0], d[1], d[2])).join('')}${viaGeo.map((d) => tile(d[0], d[1], d[2], true, '', true)).join('')}${other.map((d) => tile(d[0], d[1], d[2], true)).join('')}</div>
+      ${P.android ? '<p class="muted" style="font-size:12px;margin:8px 0 0">The hotel address is also copied for Rapido, inDrive, Bharat Taxi and Porter, in case you need to paste it.</p>' : ''}</div>` : ''}`;
+
+  const missed = H.qs('noapp');
+  if (missed) {
+    H.toast(`Could not open ${missed}. Open it yourself and search for ${name}.`, 'ok');
+    history.replaceState(null, '', location.pathname);
+  }
 
   H.$('#shareLoc').onclick = async () => {
     if (navigator.share) {
