@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platforms &amp; Sync | Kathauta View Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261222b">
+  <link rel="stylesheet" href="../css/admin.css?v=20261221b">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+</head>
+<body class="admin">
+  <div class="mobile-top" id="mobileTop"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <div class="topbar"><h1>Platforms &amp; Sync</h1><button class="btn btn-primary btn-sm" id="syncNow">Sync now</button></div>
+      <div class="card"><h2>Rooms today</h2><p class="muted" id="liveAt">Loading…</p><div id="live"></div>
+        <p><a href="status.html">Mark a room full or free</a></p></div>
+      <div class="card"><h2>Ways to connect a platform</h2>
+        <p><b>Channel manager (paid):</b> fastest, two-way. You approve it once inside each platform’s account.</p>
+        <p><b>Calendar link (free):</b> only where the platform offers one. Updates are delayed. Connect it below.</p>
+        <p><b>By hand (free):</b> when a booking message arrives, mark the room on Booking Status.</p></div>
+      <div class="card"><h2>Bookings by platform</h2>
+        <div class="filters"><div><label for="month">Stays in month</label><input type="month" id="month"></div></div>
+        <div id="totals"></div><div id="list" style="overflow-x:auto"></div></div>
+      <div class="card"><h2>Connected calendars</h2><div id="feeds"></div>
+        <h3>Connect a listing</h3>
+        <div class="filters">
+          <div><label for="platform">Platform</label><select id="platform"><option>Airbnb</option><option>Booking.com</option><option>Agoda</option><option>MakeMyTrip</option><option>Goibibo</option><option>Other</option></select></div>
+          <div><label for="room">Your room</label><select id="room"></select></div>
+          <div><label for="link">Calendar link from that platform</label><input type="url" id="link" placeholder="https://…ics"></div>
+        </div><button class="btn btn-primary btn-sm" id="add">Connect calendar</button></div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script src="../js/config.js?v=20261221b"></script>
+  <script src="../js/common.js?v=20261221b"></script>
+  <script src="../js/admin/admin.js?v=20261221b"></script>
+  <script src="../js/admin/channels.js?v=20261224b"></script>
+</body>
+</html>

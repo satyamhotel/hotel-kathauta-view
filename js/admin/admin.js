@@ -21,6 +21,7 @@ window.Admin = {
     const links = [
       ['index.html', 'dashboard', '📊', 'Dashboard & Bookings'],
       ['status.html', 'status', '🚪', 'Booking Status'],
+      ['channels.html', 'channels', '🔄', 'Platforms & Sync'],
       ['editor.html', 'editor', '🧾', 'New Offline Booking'],
       ['editor.html?type=food', 'foodbill', '🍽️', 'New Food Bill'],
       ['menu.html', 'menu', '📋', 'Food Menu'],

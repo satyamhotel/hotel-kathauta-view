@@ -19,16 +19,21 @@
   async function load() {
     if (!from.value) return;
     const { a, b } = range();
-    const [r, c, k, bk] = await Promise.all([
+    const [r, c, k, bk, ota] = await Promise.all([
       sb.from('room_units').select('*').order('number'),
       sb.from('room_categories').select('*').order('sort_order'),
       sb.from('room_blocks').select('*').gte('night', a).lt('night', b),
       stayBooks(a, b),
+      sb.from('ota_events').select('*, channel_feeds(platform, room_number)').eq('echo', false).lt('check_in', b).gt('check_out', a),
     ]);
     $('#setupNote').classList.toggle('hidden', !(r.error || k.error));
     const err = r.error || c.error || k.error || bk.error;
     if (err) { $('#floors').innerHTML = `<div class="loader">${esc(H.errMsg(err))}</div>`; return; }
     rooms = r.data; cats = c.data; blocks = k.data; books = bk.data.filter((x) => x.bill_type !== 'food');
+    (ota.data || []).forEach((e) => {
+      for (let d = e.check_in; d < e.check_out; d = H.addDays(d, 1))
+        if (d >= a && d < b) blocks.push({ room_number: e.channel_feeds.room_number, night: d, source: e.channel_feeds.platform, ota: true });
+    });
     render();
   }
 
@@ -96,6 +101,7 @@
       if (confirm(`${label} is booked by ${s.bk.guest_name} (${s.bk.invoice_no}). Open this booking to change or cancel it?`)) location.href = 'editor.html?id=' + s.bk.id;
       return;
     }
+    if (s.mine.some((x) => x.ota)) return H.toast('This came from a platform calendar. Change or cancel it on that platform.', 'err');
     if (s.cls === 'full') {
       if (!confirm(`Make ${label} free from ${H.fmtDate(a)} to ${H.fmtDate(b)}?`)) return;
       blocks = blocks.filter((x) => !nums.includes(x.room_number)); render();
